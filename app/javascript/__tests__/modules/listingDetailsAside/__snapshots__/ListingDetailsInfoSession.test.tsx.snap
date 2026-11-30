@@ -6,6 +6,7 @@ exports[`ListingDetailsInfoSession renders ListingDetailsInfoSession component 1
 <DocumentFragment>
   <div
     class="border-b border-gray-400 md:border-b-0"
+    id="information-sessions"
   >
     <section
       class="aside-block"
