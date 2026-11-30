@@ -36,7 +36,7 @@ export const ListingDetailsHabitat = ({ listing }: ListingDetailsHabitatProps) =
         <li>
           {renderMarkup(
             t("listings.habitat.applicationProcess.ol1", {
-              infoSessionLink: "https://habitatgsf.org",
+              infoSessionLink: "#information-sessions",
             })
           )}
         </li>
