@@ -168,6 +168,9 @@ class Api::V1::ShortFormController < ApiController
 
   private
 
+  # With the Clerk flag off (Devise), guests can still apply:
+  # required logins is Clerk-only.
+  # TODO(DAH-4366): CLERK MIGRATION - DEVISE TECH DEBT TO REMOVE (drop clerk_auth?)
   def require_sign_in!
     return unless clerk_auth? && !current_user
     return unless ClerkOrDeviseAuth.required_logins?(request.remote_ip)

@@ -56,14 +56,6 @@ class Api::V1::AccountController < ApiController
     contact = contact_id &&
               Force::AccountService.get(contact_id, { user_token_validation: true })
     if contact.blank?
-      # a failed Clerk lookup isn't a missing profile: don't send the user to add-profile
-      if current_user.respond_to?(:salesforce_contact_id_lookup_failed?) &&
-         current_user.salesforce_contact_id_lookup_failed?
-        render json: { error: 'Could not look up Salesforce contact ID' },
-               status: :service_unavailable
-        return
-      end
-
       render json: { error: 'Could not get Salesforce contact ID' }, status: :not_found
       return
     end

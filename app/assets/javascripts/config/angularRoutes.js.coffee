@@ -763,6 +763,7 @@
           templateUrl: 'short-form/templates/b0-autofill-preview.html'
       resolve:
         # autofill-preview requires you to be logged in
+        # 'clerkSession' makes this wait for the sign-in guard, so a signed-out user goes to sign in
         auth: ['$auth', 'clerkSession', ($auth, clerkSession) ->
           $auth.validateUser()
         ]
@@ -1209,6 +1210,7 @@
           templateUrl: 'short-form/templates/continue-previous-draft.html'
           controller: 'ShortFormApplicationController'
       resolve:
+        # 'clerkSession' makes this wait for the sign-in guard, so a signed-out user goes to sign in
         auth: ['$auth', 'clerkSession', ($auth, clerkSession) ->
           $auth.validateUser()
         ]
@@ -1227,6 +1229,7 @@
           controller: 'ShortFormApplicationController'
       resolve:
         legacyAccountFlow: legacyAccountFlowResolve
+        # 'clerkSession' makes this wait for the sign-in guard, so a signed-out user goes to sign in
         auth: ['$auth', 'clerkSession', ($auth, clerkSession) ->
           $auth.validateUser()
         ]
@@ -1245,6 +1248,7 @@
           controller: 'ShortFormApplicationController'
       resolve:
         legacyAccountFlow: legacyAccountFlowResolve
+        # 'clerkSession' makes this wait for the sign-in guard, so a signed-out user goes to sign in
         auth: ['$auth', 'clerkSession', ($auth, clerkSession) ->
           $auth.validateUser()
         ]
