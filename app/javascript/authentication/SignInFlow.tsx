@@ -31,6 +31,7 @@ import { authorizeHousingCounselor, clearHousingCounselorSession } from "../api/
 import {
   AUTH_TOAST_TO_RENDER,
   AUTH_ERROR,
+  enterDelegatedAccount,
   getAuthError,
   queueAuthenticationToast,
 } from "./authenticationUtils"
@@ -52,12 +53,6 @@ interface SignInFields {
 type SignInView = "verificationCode" | "password"
 
 const getHousingCounselorToken = () => new URLSearchParams(window.location.search).get("t")
-
-// A full page load rather than navigate(): the profile may already have been fetched
-// and cached before the hc_session cookie existed, and must be refetched as the seeker's.
-const enterDelegatedAccount = (destination: string) => {
-  window.location.assign(createPath(destination, { hcAccess: "1" }))
-}
 
 const HousingCounselorSignedOutToast = () => {
   const { state } = useLocation() as { state?: { housingCounselorSignedOut?: string } }
@@ -86,6 +81,7 @@ const SignInFlow = () => {
     UNLEASH_FLAG.REQUIRED_LOGINS_MESSAGE,
     false
   )
+  const { unleashFlag: requiredLoginsEnabled } = useFeatureFlag(UNLEASH_FLAG.REQUIRED_LOGINS, false)
   const { unleashFlag: housingCounselorAccessEnabled } = useFeatureFlag(
     UNLEASH_FLAG.HOUSING_COUNSELOR_ACCESS,
     false
@@ -420,7 +416,7 @@ const SignInFlow = () => {
         <Button variant="primary-outlined" size="sm" href={getCreateAccountPath()}>
           {t("signIn.createAccount")}
         </Button>
-        {returnUrl && (
+        {returnUrl && !requiredLoginsEnabled && (
           <Link href={returnUrl} className={styles.continueWithoutSigningIn}>
             {t("b1aWelcomeBack.continueWithoutSigningIn")}
           </Link>
