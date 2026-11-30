@@ -678,6 +678,23 @@ RSpec.describe Api::V1::AccountController, type: :controller do
       end
     end
 
+    context 'when the Clerk lookup of the Salesforce contact ID fails' do
+      before do
+        allow(ClerkService).to receive(:salesforce_contact_id)
+          .and_raise(StandardError, 'Clerk API timeout')
+      end
+
+      it 'returns service unavailable, not not found' do
+        get :profile
+
+        expect(response).to have_http_status(:service_unavailable)
+        expect(JSON.parse(response.body)).to eq(
+          'error' => 'Could not look up Salesforce contact ID',
+        )
+        expect(Force::AccountService).not_to have_received(:get)
+      end
+    end
+
     context 'when Salesforce does not return a contact ID' do
       before { allow(Force::AccountService).to receive(:get).and_return(nil) }
 
