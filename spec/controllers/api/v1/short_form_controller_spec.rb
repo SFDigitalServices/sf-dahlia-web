@@ -151,6 +151,30 @@ describe Api::V1::ShortFormController, type: :controller do
         expect(Force::ShortFormService).not_to have_received(:create_or_update)
       end
 
+      context 'with the required logins flag on' do
+        before { allow(ClerkOrDeviseAuth).to receive(:required_logins?).and_return(true) }
+
+        it 'refuses to submit an anonymous application' do
+          allow(controller).to receive(:clerk).and_return(nil)
+
+          post :submit_application
+
+          expect(response).to have_http_status(:unauthorized)
+          expect(Force::ShortFormService).not_to have_received(:create_or_update)
+        end
+
+        it 'submits the application for a Clerk user' do
+          allow(controller).to receive(:clerk).and_return(double(user_id: 'user_abc123'))
+          allow(ClerkService).to receive(:salesforce_contact_id)
+            .and_return('contact_abc123')
+
+          post :submit_application
+
+          expect(response).to have_http_status(:ok)
+          expect(Force::ShortFormService).to have_received(:create_or_update)
+        end
+      end
+
       # Given an applicant signed in with Clerk, no delegate session, and the HC flag on
       # When the applicant submits an application
       # Then the top-level submittedBy is the applicant's own contact id
@@ -305,6 +329,20 @@ describe Api::V1::ShortFormController, type: :controller do
           expect(Force::ShortFormService).to have_received(:create_or_update)
             .with(anything, hash_excluding(:housingCounselingAgencyId))
         end
+      end
+    end
+
+    context 'with the Clerk flag off and the required logins flag on' do
+      before do
+        allow(ClerkOrDeviseAuth).to receive(:clerk_enabled?).and_return(false)
+        allow(ClerkOrDeviseAuth).to receive(:required_logins?).and_return(true)
+      end
+
+      it 'submits an anonymous application' do
+        post :submit_application
+
+        expect(response).to have_http_status(:ok)
+        expect(Force::ShortFormService).to have_received(:create_or_update)
       end
     end
     # Given a counselor with an hc_session cookie and the housing counselor flag off
@@ -1256,6 +1294,37 @@ describe Api::V1::ShortFormController, type: :controller do
     it 'retrieves DALP lending institutions' do
       expect(Force::ShortFormService).to receive(:lending_institutions_dalp)
       get :lending_institutions_dalp
+    end
+  end
+
+  describe 'guest access with the Clerk and required logins flags on' do
+    before do
+      allow(ClerkOrDeviseAuth).to receive(:clerk_enabled?).and_return(true)
+      allow(ClerkOrDeviseAuth).to receive(:required_logins?).and_return(true)
+      allow(controller).to receive(:clerk).and_return(nil)
+    end
+
+    {
+      upload_proof: :post,
+      delete_proof: :delete,
+      validate_household: :post,
+      lending_institutions: :get,
+      lending_institutions_dalp: :get,
+    }.each do |action, verb|
+      it "refuses #{action}" do
+        send(verb, action)
+
+        expect(response).to have_http_status(:unauthorized)
+      end
+    end
+
+    it 'allows a Clerk user' do
+      allow(controller).to receive(:clerk).and_return(double(user_id: 'user_abc123'))
+      allow(Force::ShortFormService).to receive(:lending_institutions).and_return([])
+
+      get :lending_institutions
+
+      expect(response).to have_http_status(:ok)
     end
   end
 end

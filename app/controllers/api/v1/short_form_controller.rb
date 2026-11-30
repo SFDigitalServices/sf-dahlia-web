@@ -22,6 +22,16 @@ class Api::V1::ShortFormController < ApiController
                   update_application
                   delete_application
                 ]
+  # With the Clerk and required logins flags on, guests can't use any of the application.
+  before_action :require_sign_in!,
+                only: %i[
+                  submit_application
+                  upload_proof
+                  delete_proof
+                  validate_household
+                  lending_institutions
+                  lending_institutions_dalp
+                ]
   before_action :reverify_hc_session!, only: %i[
     submit_application update_application claim_submitted_application
     delete_application upload_proof delete_proof
@@ -158,8 +168,15 @@ class Api::V1::ShortFormController < ApiController
 
   private
 
+  def require_sign_in!
+    return unless clerk_auth? && !current_user
+    return unless ClerkOrDeviseAuth.required_logins?(request.remote_ip)
+
+    render json: { message: 'Sign in required' }, status: :unauthorized
+  end
+
   def authenticate_submit!
-    # guests can submit
+    # guests can submit (unless require_sign_in! stopped them)
     return unless clerk_auth? && current_user
     return if current_user.salesforce_contact_id.present?
 
