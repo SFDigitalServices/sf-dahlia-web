@@ -868,7 +868,7 @@ export const filterAvailableUnits = (units: RailsUnit[]): RailsUnit[] => {
   return units.filter((unit) => unit.Status === "Available")
 }
 
-const HABITAT_FALLBACK_URL = "https://habitatgsf.org/amber-drive-sf/"
+const HABITAT_ELIGIBILITY_REQUIREMENTS_FALLBACK_URL = "https://habitatgsf.org/amber-drive-sf/"
 
 const isHttpUrl = (urlString: string) => {
   try {
@@ -884,8 +884,8 @@ const isHttpUrl = (urlString: string) => {
 const isSafeHabitatLinkUrl = (urlString: string) => isHttpUrl(urlString) && !urlString.includes("'")
 
 export const habitatEligibilityRequirementsUrl = (buildingSelectionCriteriaUrl?: string) => {
-  if (!buildingSelectionCriteriaUrl) return HABITAT_FALLBACK_URL
+  if (!buildingSelectionCriteriaUrl) return HABITAT_ELIGIBILITY_REQUIREMENTS_FALLBACK_URL
   return isSafeHabitatLinkUrl(buildingSelectionCriteriaUrl)
     ? buildingSelectionCriteriaUrl
-    : HABITAT_FALLBACK_URL
+    : HABITAT_ELIGIBILITY_REQUIREMENTS_FALLBACK_URL
 }
