@@ -1542,7 +1542,7 @@
   "listings.forSale.fcfsListings.title": "立即購買",
   "listings.forSale.openListings.subtitle": "參加抽籤，以低於市價 (Below Market Rate, BMR) 的價格購買房屋。",
   "listings.forSale.openListings.title": "參加抽籤",
-  "listings.habitat.applicationProcess.ol1": "您必須參加 <a target='_blank' href='%{infoSessionLink}'>Habitat for Humanity 說明會</a>。",
+  "listings.habitat.applicationProcess.ol1": "您必須參加 <a href='%{infoSessionLink}'>Habitat for Humanity 說明會</a>。",
   "listings.habitat.applicationProcess.ol10": "您可以搬入新家！",
   "listings.habitat.applicationProcess.ol2": "您將於 DAHLIA 上提交申請表。",
   "listings.habitat.applicationProcess.ol3": "市長住房及社區發展辦公室 (MOHCD) 將進行抽籤，並於 DAHLIA 上發表抽籤結果。",

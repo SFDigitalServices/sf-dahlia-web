@@ -1542,7 +1542,7 @@
   "listings.forSale.fcfsListings.title": "Comprar ahora",
   "listings.forSale.openListings.subtitle": "Participe en un sorteo para comprar una vivienda a un valor por debajo del precio de mercado (BMR).",
   "listings.forSale.openListings.title": "Participar en un sorteo",
-  "listings.habitat.applicationProcess.ol1": "Debe asistir a una <a target='_blank' href='%{infoSessionLink}'>sesión informativa de Habitat for Humanity</a>.",
+  "listings.habitat.applicationProcess.ol1": "Debe asistir a una <a href='%{infoSessionLink}'>sesión informativa de Habitat for Humanity</a>.",
   "listings.habitat.applicationProcess.ol10": "¡Puede mudarse a su nueva casa!",
   "listings.habitat.applicationProcess.ol2": "Presentará su solicitud en DAHLIA.",
   "listings.habitat.applicationProcess.ol3": "La MOHCD realizará el sorteo y publicará los resultados aquí en DAHLIA.",

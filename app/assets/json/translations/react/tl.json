@@ -1542,7 +1542,7 @@
   "listings.forSale.fcfsListings.title": "Bumili ngayon",
   "listings.forSale.openListings.subtitle": "Sumali sa lottery para bumili ng bahay sa presyong below-market-rate (BMR).",
   "listings.forSale.openListings.title": "Sumali sa lottery",
-  "listings.habitat.applicationProcess.ol1": "Dapat kang dumalo sa isang <a target='_blank' href='%{infoSessionLink}'>sesyon para sa pagbibigay ng impormasyon ng Habitat for Humanity</a>",
+  "listings.habitat.applicationProcess.ol1": "Dapat kang dumalo sa isang <a href='%{infoSessionLink}'>sesyon para sa pagbibigay ng impormasyon ng Habitat for Humanity</a>",
   "listings.habitat.applicationProcess.ol10": "Puwede kang lumipat sa iyong bagong bahay!",
   "listings.habitat.applicationProcess.ol2": "Isusumite mo ang iyong aplikasyon sa DAHLIA.",
   "listings.habitat.applicationProcess.ol3": "Ang MOHCD ang magsasagawa ng lottery at magpo-post ng mga resulta dito sa DAHLIA.",
