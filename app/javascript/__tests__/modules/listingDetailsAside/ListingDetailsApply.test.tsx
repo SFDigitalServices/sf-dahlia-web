@@ -121,6 +121,17 @@ describe("ListingDetailsApply", () => {
       expect(link).toHaveAttribute("href", "https://habitatgsf.org/amber-drive-sf/")
     })
 
+    // Given a Habitat listing whose Building Selection Criteria URL contains a single quote
+    // When I view the listing's "How to apply" section
+    // Then "eligibility requirements" links to the current Habitat URL, not a truncated href
+    it("links to the fallback URL when Building Selection Criteria URL contains a single quote", () => {
+      const link = renderEligibilityRequirementsLink(
+        openHabitatListingWith("https://example.org/a'b")
+      )
+
+      expect(link).toHaveAttribute("href", "https://habitatgsf.org/amber-drive-sf/")
+    })
+
     // Given a non-Habitat sale listing with a Building Selection Criteria URL
     // When I view the listing's "How to apply" section
     // Then "eligibility requirements" still links to the sf.gov eligibility page
