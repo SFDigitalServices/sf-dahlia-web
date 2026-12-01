@@ -106,11 +106,21 @@ describe("<Reverification />", () => {
     expect(emailField).toBeDisabled()
   })
 
+  // Given I'm asked to sign in again before changing account settings
+  // When a screen reader focuses the "Get a code" button
+  // Then it announces "Get a code to sign in to DAHLIA", and sighted users still see "Get a code"
+  it("gives the Get a code button a descriptive accessible name", async () => {
+    await renderPage()
+
+    const getCodeButton = screen.getByRole("button", { name: "Get a code to sign in to DAHLIA" })
+    expect(getCodeButton).toHaveTextContent("Get a code")
+  })
+
   it("sends a code and continues to the verification code page", async () => {
     await renderPage()
 
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: t("createAccount.getCode") }))
+      fireEvent.click(screen.getByRole("button", { name: t("signIn.getCodeButtonLabel") }))
       await Promise.resolve()
     })
 
@@ -135,7 +145,7 @@ describe("<Reverification />", () => {
     await renderPage()
 
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: t("createAccount.getCode") }))
+      fireEvent.click(screen.getByRole("button", { name: t("signIn.getCodeButtonLabel") }))
       await Promise.resolve()
     })
 
@@ -154,7 +164,7 @@ describe("<Reverification />", () => {
     await renderPage()
 
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: t("createAccount.getCode") }))
+      fireEvent.click(screen.getByRole("button", { name: t("signIn.getCodeButtonLabel") }))
       await Promise.resolve()
     })
 
