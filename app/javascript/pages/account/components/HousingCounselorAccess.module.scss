@@ -1,5 +1,6 @@
 .hcPermissions {
   font-size: var(--seeds-font-size-sm);
+  margin-top: var(--seeds-s6);
 }
 
 .hcList {
@@ -7,9 +8,32 @@
   padding-left: var(--seeds-s5);
   margin: 0;
   padding: 0 var(--seeds-spacer-content) var(--seeds-spacer-content) var(--seeds-spacer-content);
+  font-size: var(--seeds-font-size-base);
 }
 
 .hcSharedWith {
+  font-size: var(--seeds-font-size-base);
   font-weight: var(--seeds-font-weight-semibold);
   padding: var(--seeds-spacer-text) 0;
+}
+
+.hcDescription {
+  font-size: var(--seeds-font-size-sm);
+  color: var(--seeds-color-gray-750);
+  margin-bottom: var(--seeds-s6);
+}
+
+.hcFieldLabel {
+  font-family: var(--seeds-font-alt-sans);
+  font-size: var(--seeds-font-size-sm);
+  font-weight: var(--seeds-font-weight-semibold);
+  color: var(--seeds-color-gray-750);
+}
+
+.hcCheckboxLabel {
+  font-size: var(--seeds-font-size-base) !important;
+}
+
+.hcSharedOn {
+  color: var(--seeds-color-gray-750);
 }
