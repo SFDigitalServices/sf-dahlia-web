@@ -143,6 +143,16 @@ describe("<AddProfile />", () => {
     expect(screen.getByRole("heading", { name: /get help/i })).not.toBeNull()
   })
 
+  // Given I'm on the add profile page after creating an account
+  // When a screen reader focuses the "Finish" button
+  // Then it announces "Finish setting up your DAHLIA account", and sighted users still see "Finish"
+  it("gives the Finish button a descriptive accessible name", () => {
+    const finishButton = screen.getByRole("button", {
+      name: "Finish setting up your DAHLIA account",
+    })
+    expect(finishButton).toHaveTextContent("Finish")
+  })
+
   it("creates a profile and redirects to the account overview page", async () => {
     const user = userEvent.setup()
     jest.spyOn(console, "error").mockImplementation(() => {})

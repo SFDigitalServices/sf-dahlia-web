@@ -331,6 +331,7 @@
   "createAccount.enterCode": "Enter code",
   "createAccount.enterCode.expiration": "Your code will expire 10 minutes after it is sent.",
   "createAccount.finish": "Finish",
+  "createAccount.finishButtonLabel": "Finish setting up your DAHLIA account",
   "createAccount.finishSettingUp": "Finish setting up your account",
   "createAccount.getCode": "Get a code",
   "createAccount.getCodeButtonLabel": "Get a code to set up a DAHLIA account",
