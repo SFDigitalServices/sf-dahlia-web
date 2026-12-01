@@ -54,7 +54,13 @@ const ForgotPasswordFlow = () => {
             defaultEmail={prefilledEmailParam}
             submitWithEnterKey
           />
-          <Button variant="primary" size="sm" type="submit" disabled={signInIsBusy}>
+          <Button
+            variant="primary"
+            size="sm"
+            type="submit"
+            disabled={signInIsBusy}
+            ariaLabel={t("signIn.getCodeButtonLabel")}
+          >
             {t("createAccount.getCode")}
           </Button>
         </Form>

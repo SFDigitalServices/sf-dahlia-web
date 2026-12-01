@@ -76,6 +76,14 @@ describe("<ForgotPasswordFlow />", () => {
     expect(screen.getByRole("button", { name: /get a code/i })).not.toBeNull()
   })
 
+  // Given I'm on the forgot password page
+  // When a screen reader focuses the "Get a code" button
+  // Then it announces "Get a code to sign in to DAHLIA", and sighted users still see "Get a code"
+  it("gives the Get a code button a descriptive accessible name", () => {
+    const getCodeButton = screen.getByRole("button", { name: "Get a code to sign in to DAHLIA" })
+    expect(getCodeButton).toHaveTextContent("Get a code")
+  })
+
   it("sends an email with reset code and routes to the verification code page", async () => {
     await submit()
 
