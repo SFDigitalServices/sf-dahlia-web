@@ -358,6 +358,7 @@
   "createAccount.savePassword": "Save password",
   "createAccount.sendAgain": "Send again",
   "createAccount.sendAgainIn": "If you need to, send again in %{smart_count} second |||| If you need to, send again in %{smart_count} seconds",
+  "createAccount.sendEmailAgain": "Send email again",
   "createAccount.signInButtonLabel": "Sign in to DAHLIA if you already have an account",
   "createAccount.skipForNow": "Skip for now",
   "createAccount.skipForNowButtonLabel": "Skip for now and don't add a password",

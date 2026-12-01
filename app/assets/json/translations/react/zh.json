@@ -348,6 +348,7 @@
   "createAccount.savePassword": "儲存密碼",
   "createAccount.sendAgain": "再送一次",
   "createAccount.sendAgainIn": "如果需要，請在 %{smart_count} 秒後再送一次 |||| 如果需要，請在 %{smart_count} 秒後再送一次",
+  "createAccount.sendEmailAgain": "再次發送電子郵件",
   "createAccount.skipForNow": "現在不要",
   "createAccount.title.sentenceCase": "建立帳戶",
   "createAccount.weSentCodeTo": "我們已將驗證碼送至：",
