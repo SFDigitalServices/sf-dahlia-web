@@ -2,7 +2,8 @@
   "name": "sf-dahlia-web",
   "resolutions": {
     "angular": "1.5.11",
-    "angular-translate": "2.13.0"
+    "angular-translate": "2.13.0",
+    "hammerjs": "2.0.8"
   },
   "dependencies": {
     "angular": "1.5.11",
@@ -26,6 +27,7 @@
     "angular-uuids": "0.0.3",
     "angular-messages": "1.5.11",
     "angular-http-etag": "2.0.17",
+    "hammerjs": "2.0.8",
     "js-yaml": "3.13.1",
     "lifely-angular-carousel": "1.1.0",
     "lodash": "4.17.19",

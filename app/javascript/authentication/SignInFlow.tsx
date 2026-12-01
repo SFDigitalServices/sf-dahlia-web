@@ -30,7 +30,9 @@ import {
 import { authorizeHousingCounselor, clearHousingCounselorSession } from "../api/authApiService"
 import {
   AUTH_TOAST_TO_RENDER,
+  AUTH_ERROR,
   enterDelegatedAccount,
+  getAuthError,
   queueAuthenticationToast,
 } from "./authenticationUtils"
 import { useAuthSession } from "./session/AuthSessionProvider"
@@ -79,6 +81,7 @@ const SignInFlow = () => {
     UNLEASH_FLAG.REQUIRED_LOGINS_MESSAGE,
     false
   )
+  const { unleashFlag: requiredLoginsEnabled } = useFeatureFlag(UNLEASH_FLAG.REQUIRED_LOGINS, false)
   const { unleashFlag: housingCounselorAccessEnabled } = useFeatureFlag(
     UNLEASH_FLAG.HOUSING_COUNSELOR_ACCESS,
     false
@@ -118,12 +121,13 @@ const SignInFlow = () => {
   // maps err search parameter to the error message
   const errSearchParamCodes = Object.assign(Object.create(null) as Record<string, string>, {
     code: `${t("error.account.genericServerError")} ${t("error.account.emailHelp")}`,
+    tooManyCodes: t("error.account.tooManyCodes"),
   })
   const errSearchParam = new URLSearchParams(search).get("err")
   useEffect(() => {
     if (errSearchParam && errSearchParamCodes[errSearchParam]) {
       setShowError(true)
-      if (errSearchParam === "code") {
+      if (errSearchParam === "code" || errSearchParam === "tooManyCodes") {
         setView("verificationCode")
       }
     }
@@ -209,7 +213,10 @@ const SignInFlow = () => {
     if (error) {
       setShowError(true)
       const searchParams = new URLSearchParams(search)
-      searchParams.set("err", "code")
+      searchParams.set(
+        "err",
+        getAuthError(error) === AUTH_ERROR.CODE_RATE_LIMITED ? "tooManyCodes" : "code"
+      )
       void navigate(
         { search: `?${searchParams.toString()}` },
         { replace: true, state: reactRouterState }
@@ -409,7 +416,7 @@ const SignInFlow = () => {
         <Button variant="primary-outlined" size="sm" href={getCreateAccountPath()}>
           {t("signIn.createAccount")}
         </Button>
-        {returnUrl && (
+        {returnUrl && !requiredLoginsEnabled && (
           <Link href={returnUrl} className={styles.continueWithoutSigningIn}>
             {t("b1aWelcomeBack.continueWithoutSigningIn")}
           </Link>
