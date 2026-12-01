@@ -80,6 +80,7 @@
   "accountSettings.deleteAria": "Delete application to %{listing}",
   "accountSettings.description": "We use this information to help you fill in your application.",
   "accountSettings.email.description": "What you use to sign in to DAHLIA.",
+  "accountSettings.email.getCodeButtonLabel": "Get a code to confirm your email",
   "accountSettings.email.housingCounselor.intro": "To change your email address as a housing counselor, you must:",
   "accountSettings.email.housingCounselor.step1": "Create a DAHLIA account with your new email address",
   "accountSettings.email.housingCounselor.step2": "Send a request to MOHCD at <a href='mailto:sfhousinginfo@sfgov.org'>sfhousinginfo@sfgov.org</a> to finish setting up your new housing counselor account",
