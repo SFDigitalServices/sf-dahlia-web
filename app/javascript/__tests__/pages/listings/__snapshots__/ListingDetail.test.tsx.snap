@@ -1386,7 +1386,13 @@ exports[`Listing Detail renders a habitat listing 1`] = `
                             <p
                               class="primary-lighter-markup-link"
                             >
-                              Go to a Habitat for Humanity information session
+                              Go to a 
+                              <a
+                                href="https://habitatgsf.org/amber-drive-sf/"
+                                target="_blank"
+                              >
+                                Habitat for Humanity information session
+                              </a>
                             </p>
                           </li>
                           <li
@@ -1597,7 +1603,13 @@ exports[`Listing Detail renders a habitat listing 1`] = `
                           <p
                             class="primary-lighter-markup-link"
                           >
-                            Go to a Habitat for Humanity information session
+                            Go to a 
+                            <a
+                              href="https://habitatgsf.org/amber-drive-sf/"
+                              target="_blank"
+                            >
+                              Habitat for Humanity information session
+                            </a>
                           </p>
                         </li>
                         <li
@@ -1847,7 +1859,13 @@ exports[`Listing Detail renders a habitat listing 1`] = `
                           <p
                             class="primary-lighter-markup-link"
                           >
-                            Go to a Habitat for Humanity information session
+                            Go to a 
+                            <a
+                              href="https://habitatgsf.org/amber-drive-sf/"
+                              target="_blank"
+                            >
+                              Habitat for Humanity information session
+                            </a>
                           </p>
                         </li>
                         <li
@@ -3925,7 +3943,13 @@ exports[`Listing Detail renders a habitat listing 1`] = `
                           <p
                             class="primary-lighter-markup-link"
                           >
-                            Go to a Habitat for Humanity information session
+                            Go to a 
+                            <a
+                              href="https://habitatgsf.org/amber-drive-sf/"
+                              target="_blank"
+                            >
+                              Habitat for Humanity information session
+                            </a>
                           </p>
                         </li>
                         <li
