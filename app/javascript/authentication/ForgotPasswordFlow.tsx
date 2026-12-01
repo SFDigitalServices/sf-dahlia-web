@@ -59,7 +59,7 @@ const ForgotPasswordFlow = () => {
             size="sm"
             type="submit"
             disabled={signInIsBusy}
-            ariaLabel={t("signIn.getCodeButtonLabel")}
+            ariaLabel={t("forgotPassword.getCodeButtonLabel")}
           >
             {t("createAccount.getCode")}
           </Button>

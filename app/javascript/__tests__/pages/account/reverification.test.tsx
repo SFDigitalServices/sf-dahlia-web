@@ -120,7 +120,9 @@ describe("<Reverification />", () => {
     await renderPage()
 
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: t("signIn.getCodeButtonLabel") }))
+      fireEvent.click(
+        screen.getByRole("button", { name: t("accountSettings.reverification.getCodeButtonLabel") })
+      )
       await Promise.resolve()
     })
 
@@ -145,7 +147,9 @@ describe("<Reverification />", () => {
     await renderPage()
 
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: t("signIn.getCodeButtonLabel") }))
+      fireEvent.click(
+        screen.getByRole("button", { name: t("accountSettings.reverification.getCodeButtonLabel") })
+      )
       await Promise.resolve()
     })
 
@@ -164,7 +168,9 @@ describe("<Reverification />", () => {
     await renderPage()
 
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: t("signIn.getCodeButtonLabel") }))
+      fireEvent.click(
+        screen.getByRole("button", { name: t("accountSettings.reverification.getCodeButtonLabel") })
+      )
       await Promise.resolve()
     })
 

@@ -113,7 +113,7 @@ const ReverificationPage = () => {
           size="sm"
           type="submit"
           className={styles["submitButton"]}
-          ariaLabel={t("signIn.getCodeButtonLabel")}
+          ariaLabel={t("accountSettings.reverification.getCodeButtonLabel")}
         >
           {t("createAccount.getCode")}
         </Button>
