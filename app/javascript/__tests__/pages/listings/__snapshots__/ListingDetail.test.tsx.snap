@@ -355,7 +355,7 @@ exports[`Listing Detail renders a habitat listing 1`] = `
                   >
                     You must go to a 
                     <a
-                      href="https://habitatgsf.org"
+                      href="#information-sessions"
                     >
                       Habitat for Humanity information session
                     </a>

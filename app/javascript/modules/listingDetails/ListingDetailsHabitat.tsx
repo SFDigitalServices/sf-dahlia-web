@@ -11,11 +11,6 @@ export interface ListingDetailsHabitatProps {
 export const ListingDetailsHabitat = ({ listing }: ListingDetailsHabitatProps) => {
   if (!isHabitatListing(listing)) return null
 
-  const infoSessionLink =
-    (listing.Information_Sessions?.length ?? 0) > 0
-      ? "#information-sessions"
-      : "https://habitatgsf.org"
-
   return (
     <div className="md:pr-8 md:w-2/3 mt-4 mx-2 w-full">
       <Heading priority={4} styleType="underlineWeighted">
@@ -41,7 +36,7 @@ export const ListingDetailsHabitat = ({ listing }: ListingDetailsHabitatProps) =
         <li>
           {renderMarkup(
             t("listings.habitat.applicationProcess.ol1", {
-              infoSessionLink: infoSessionLink,
+              infoSessionLink: "#information-sessions",
             })
           )}
         </li>
