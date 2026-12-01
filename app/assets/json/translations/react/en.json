@@ -332,6 +332,7 @@
   "createAccount.finish": "Finish",
   "createAccount.finishSettingUp": "Finish setting up your account",
   "createAccount.getCode": "Get a code",
+  "createAccount.getCodeButtonLabel": "Get a code to set up a DAHLIA account",
   "createAccount.getHelp": "Get help",
   "createAccount.getHelpLink": "How to create an account or find help",
   "createAccount.getNewCode": "Get a new code",

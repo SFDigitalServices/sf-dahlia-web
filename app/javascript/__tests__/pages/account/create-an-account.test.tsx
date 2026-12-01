@@ -97,6 +97,16 @@ describe("<CreateAnAccount />", () => {
     expect(screen.getByRole("heading", { name: /get help/i })).not.toBeNull()
   })
 
+  // Given I'm on the create account page
+  // When a screen reader focuses the "Get a code" button
+  // Then it announces "Get a code to set up a DAHLIA account", and sighted users still see "Get a code"
+  it("gives the Get a code button a descriptive accessible name", () => {
+    const getCodeButton = screen.getByRole("button", {
+      name: "Get a code to set up a DAHLIA account",
+    })
+    expect(getCodeButton).toHaveTextContent("Get a code")
+  })
+
   it("shows an error when email is missing", async () => {
     const user = userEvent.setup()
     const emailGroup = screen.getByRole("group", { name: /email/i })

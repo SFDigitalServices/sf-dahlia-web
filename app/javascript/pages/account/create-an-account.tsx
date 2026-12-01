@@ -85,6 +85,7 @@ const CreateAnAccountPage = () => {
             size="sm"
             type="submit"
             disabled={isBusy}
+            ariaLabel={t("createAccount.getCodeButtonLabel")}
           >
             {t("createAccount.getCode")}
           </Button>
