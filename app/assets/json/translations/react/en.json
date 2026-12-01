@@ -2069,6 +2069,7 @@
   "signIn.badCredentialsWithResetLink": "Email or password is incorrect. Check for mistakes and try again. <a target='_blank' href='%{url}'>Reset your password</a> if you need to.",
   "signIn.codeDescription": "Enter your email address and we'll send you a code to sign in.",
   "signIn.createAccount": "Create account",
+  "signIn.createAccountButtonLabel": "Create account with DAHLIA",
   "signIn.createAccountDescription": "Save your progress, apply faster next time, and easily check lottery results",
   "signIn.dontHaveAccount": "Don't have an account?",
   "signIn.easilyCheckLottery": "Easily check lottery results",

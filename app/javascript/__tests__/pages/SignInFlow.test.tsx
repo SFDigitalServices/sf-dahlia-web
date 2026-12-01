@@ -161,7 +161,7 @@ describe("<SignInFlow />", () => {
     expect(screen.getByRole("heading", { name: /don't have an account\?/i })).not.toBeNull()
     expect(screen.getByText(/save your progress, apply faster next time/i)).not.toBeNull()
 
-    const createAccountLink = screen.getByRole("link", { name: /^create account$/i })
+    const createAccountLink = screen.getByRole("link", { name: "Create account with DAHLIA" })
     expect(createAccountLink.getAttribute("href")).toBe("/create-account")
 
     expect(screen.getByRole("heading", { name: /get help/i })).not.toBeNull()
@@ -178,6 +178,16 @@ describe("<SignInFlow />", () => {
 
     const signInButton = screen.getByRole("button", { name: "Sign in to DAHLIA" })
     expect(signInButton).toHaveTextContent("Sign in")
+  })
+
+  // Given I'm on the sign-in page
+  // When a screen reader focuses the "Create account" link
+  // Then it announces "Create account with DAHLIA", and sighted users still see "Create account"
+  it("gives the Create account link a descriptive accessible name", async () => {
+    await renderAndLoadAsync(<SignIn assetPaths={{}} />)
+
+    const createAccountLink = screen.getByRole("link", { name: "Create account with DAHLIA" })
+    expect(createAccountLink).toHaveTextContent("Create account")
   })
 
   it("shows the required logins message when the flag is on", async () => {
@@ -215,7 +225,7 @@ describe("<SignInFlow />", () => {
       await renderAndLoadAsync(<SignIn assetPaths={{}} />, undefined, applyEntry)
 
       expect(screen.queryByRole("link", { name: /continue without signing in/i })).toBeNull()
-      expect(screen.getByRole("link", { name: /^create account$/i })).not.toBeNull()
+      expect(screen.getByRole("link", { name: "Create account with DAHLIA" })).not.toBeNull()
     })
 
     // Given the required-login flag is off, the required-logins message flag is on,
