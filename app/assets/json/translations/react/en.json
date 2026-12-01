@@ -359,6 +359,7 @@
   "createAccount.sendAgainIn": "If you need to, send again in %{smart_count} second |||| If you need to, send again in %{smart_count} seconds",
   "createAccount.signInButtonLabel": "Sign in to DAHLIA if you already have an account",
   "createAccount.skipForNow": "Skip for now",
+  "createAccount.skipForNowButtonLabel": "Skip for now and don't add a password",
   "createAccount.title.sentenceCase": "Create an account",
   "createAccount.weSentCodeTo": "We sent a code to:",
   "d1IncomeVouchers.ifSubsidyWarning": "If you have a subsidy, your income has to be two times the tenant portion of the rent. We will check this after the lottery.",

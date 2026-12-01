@@ -107,6 +107,16 @@ describe("<AddPassword />", () => {
     expect(screen.getByRole("heading", { name: /get help/i })).not.toBeNull()
   })
 
+  // Given I'm on the add password page after creating an account
+  // When a screen reader focuses the "Skip for now" button
+  // Then it announces "Skip for now and don't add a password", and sighted users still see "Skip for now"
+  it("gives the Skip for now button a descriptive accessible name", () => {
+    const skipButton = screen.getByRole("button", {
+      name: "Skip for now and don't add a password",
+    })
+    expect(skipButton).toHaveTextContent("Skip for now")
+  })
+
   it("saves a valid password", async () => {
     const user = userEvent.setup()
     jest.spyOn(console, "error").mockImplementation(() => {})
