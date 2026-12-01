@@ -300,6 +300,7 @@ const SignInFlow = () => {
           size="sm"
           type="submit"
           disabled={signInIsBusy}
+          ariaLabel={t("signIn.getCodeButtonLabel")}
         >
           {t("createAccount.getCode")}
         </Button>
