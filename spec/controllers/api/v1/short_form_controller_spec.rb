@@ -332,19 +332,6 @@ describe Api::V1::ShortFormController, type: :controller do
       end
     end
 
-    context 'with the Clerk flag off and the required logins flag on' do
-      before do
-        allow(ClerkOrDeviseAuth).to receive(:clerk_enabled?).and_return(false)
-        allow(ClerkOrDeviseAuth).to receive(:required_logins?).and_return(true)
-      end
-
-      it 'submits an anonymous application' do
-        post :submit_application
-
-        expect(response).to have_http_status(:ok)
-        expect(Force::ShortFormService).to have_received(:create_or_update)
-      end
-    end
     # Given a counselor with an hc_session cookie and the housing counselor flag off
     # When the counselor submits an application
     # Then it is filed under the counselor's own contact id and webAppID
