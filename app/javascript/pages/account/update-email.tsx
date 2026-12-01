@@ -113,7 +113,7 @@ const UpdateEmailPage = () => {
             size="sm"
             type="submit"
             disabled={!isAccountInitialized}
-            ariaLabel={t("accountSettings.email.getCodeButtonLabel")}
+            ariaLabel={t("accountSettings.email.getCodeButton.aria")}
           >
             {t("createAccount.getCode")}
           </Button>

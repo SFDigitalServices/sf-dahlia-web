@@ -121,7 +121,7 @@ describe("<Reverification />", () => {
 
     await act(async () => {
       fireEvent.click(
-        screen.getByRole("button", { name: t("accountSettings.reverification.getCodeButtonLabel") })
+        screen.getByRole("button", { name: t("accountSettings.reverification.getCodeButton.aria") })
       )
       await Promise.resolve()
     })
@@ -148,7 +148,7 @@ describe("<Reverification />", () => {
 
     await act(async () => {
       fireEvent.click(
-        screen.getByRole("button", { name: t("accountSettings.reverification.getCodeButtonLabel") })
+        screen.getByRole("button", { name: t("accountSettings.reverification.getCodeButton.aria") })
       )
       await Promise.resolve()
     })
@@ -169,7 +169,7 @@ describe("<Reverification />", () => {
 
     await act(async () => {
       fireEvent.click(
-        screen.getByRole("button", { name: t("accountSettings.reverification.getCodeButtonLabel") })
+        screen.getByRole("button", { name: t("accountSettings.reverification.getCodeButton.aria") })
       )
       await Promise.resolve()
     })

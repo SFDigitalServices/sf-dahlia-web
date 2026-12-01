@@ -137,7 +137,7 @@ const AddProfilePage = () => {
             type="submit"
             className={styles.submitButton}
             disabled={submitting}
-            ariaLabel={t("createAccount.finishButtonLabel")}
+            ariaLabel={t("createAccount.finishButton.aria")}
           >
             {t("createAccount.finish")}
           </Button>

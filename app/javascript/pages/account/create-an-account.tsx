@@ -85,7 +85,7 @@ const CreateAnAccountPage = () => {
             size="sm"
             type="submit"
             disabled={isBusy}
-            ariaLabel={t("createAccount.getCodeButtonLabel")}
+            ariaLabel={t("createAccount.getCodeButton.aria")}
           >
             {t("createAccount.getCode")}
           </Button>
@@ -99,7 +99,7 @@ const CreateAnAccountPage = () => {
           variant="primary-outlined"
           size="sm"
           href={getSignInPath()}
-          ariaLabel={t("createAccount.signInButtonLabel")}
+          ariaLabel={t("createAccount.signInButton.aria")}
         >
           {t("nav.signIn")}
         </Button>
