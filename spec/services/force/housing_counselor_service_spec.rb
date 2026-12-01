@@ -125,4 +125,57 @@ RSpec.describe Force::HousingCounselorService do
       ).to be_nil
     end
   end
+
+  describe '.housing_counselor?' do
+    let(:contact_id) { 'hc123' }
+
+    def stub_agencies_listing(counselors)
+      allow(request_instance).to receive(:get)
+        .with("/housingCounselingAgencies/#{contact_id}")
+        .and_return([{ 'id' => 'agency1', 'housingCounselors' => counselors }])
+    end
+
+    # Given a contact listed in an agency with isHousingCounselor true
+    # When the email rule asks whether they are a housing counselor
+    # Then the answer is yes
+    it 'returns true when the contact is listed as a housing counselor' do
+      stub_agencies_listing([{ 'id' => contact_id, 'isHousingCounselor' => true }])
+
+      expect(described_class.housing_counselor?(contact_id)).to be(true)
+    end
+
+    # Given a contact listed in an agency with isHousingCounselor false
+    # Then the answer is no
+    it 'returns false when the contact is listed but is not a housing counselor' do
+      stub_agencies_listing([{ 'id' => contact_id, 'isHousingCounselor' => false }])
+
+      expect(described_class.housing_counselor?(contact_id)).to be(false)
+    end
+
+    # Given an agency that lists other counselors but not this contact
+    # Then the answer is no
+    it 'returns false when the contact is not in any agency' do
+      stub_agencies_listing([{ 'id' => 'someone-else', 'isHousingCounselor' => true }])
+
+      expect(described_class.housing_counselor?(contact_id)).to be(false)
+    end
+
+    # Given Salesforce has no agencies for this contact
+    # Then the answer is no
+    it 'returns false when Salesforce returns not found' do
+      allow(request_instance).to receive(:get)
+        .and_raise(Restforce::NotFoundError, 'Could not find a match for URL')
+
+      expect(described_class.housing_counselor?(contact_id)).to be(false)
+    end
+
+    # Given a user without a Salesforce contact
+    # Then the answer is no, without asking Salesforce
+    it 'returns false without calling Salesforce when the contact id is blank' do
+      allow(request_instance).to receive(:get)
+
+      expect(described_class.housing_counselor?('')).to be(false)
+      expect(request_instance).not_to have_received(:get)
+    end
+  end
 end
