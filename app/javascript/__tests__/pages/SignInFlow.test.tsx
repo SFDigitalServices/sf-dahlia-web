@@ -84,7 +84,7 @@ const submitCredentials = async (password = "abcd1234") => {
   const emailGroup = screen.getByRole("group", { name: /email/i })
   await user.type(within(emailGroup).getByRole("textbox"), "test@test.com")
   await user.type(screen.getByLabelText(/^password$/i), password)
-  await user.click(screen.getByRole("button", { name: /^sign in$/i }))
+  await user.click(screen.getByRole("button", { name: "Sign in to DAHLIA" }))
 }
 
 describe("<SignInFlow />", () => {
@@ -155,7 +155,7 @@ describe("<SignInFlow />", () => {
     expect(screen.getByRole("group", { name: /email/i })).not.toBeNull()
     expect(screen.getByRole("group", { name: /^password$/i })).not.toBeNull()
     expect(screen.getByRole("link", { name: /forgot password/i })).not.toBeNull()
-    expect(screen.getByRole("button", { name: /^sign in$/i })).not.toBeNull()
+    expect(screen.getByRole("button", { name: "Sign in to DAHLIA" })).not.toBeNull()
     expect(screen.getByRole("button", { name: /get a one-time code to sign in/i })).not.toBeNull()
     expect(screen.getByText(/one-time codes make signing in easier/i)).not.toBeNull()
     expect(screen.getByRole("heading", { name: /don't have an account\?/i })).not.toBeNull()
@@ -168,6 +168,16 @@ describe("<SignInFlow />", () => {
     expect(
       screen.getByRole("link", { name: /how to sign in or find help/i }).getAttribute("href")
     ).toBe("https://www.sf.gov/sign-in-to-your-dahlia-account")
+  })
+
+  // Given I'm on the sign-in page (password form)
+  // When a screen reader focuses the "Sign in" button
+  // Then it announces "Sign in to DAHLIA", and sighted users still see "Sign in"
+  it("gives the Sign in button a descriptive accessible name", async () => {
+    await renderAndLoadAsync(<SignIn assetPaths={{}} />)
+
+    const signInButton = screen.getByRole("button", { name: "Sign in to DAHLIA" })
+    expect(signInButton).toHaveTextContent("Sign in")
   })
 
   it("shows the required logins message when the flag is on", async () => {
@@ -313,7 +323,7 @@ describe("<SignInFlow />", () => {
     await user.click(screen.getByRole("button", { name: /sign in with a password instead/i }))
 
     expect(screen.getByRole("group", { name: /^password$/i })).not.toBeNull()
-    expect(screen.getByRole("button", { name: /^sign in$/i })).not.toBeNull()
+    expect(screen.getByRole("button", { name: "Sign in to DAHLIA" })).not.toBeNull()
     expect(screen.queryByRole("button", { name: /^get a code$/i })).toBeNull()
   })
 

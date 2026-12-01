@@ -2098,6 +2098,7 @@
   "signIn.requiredLoginNotice": "Starting %{date}, you will need to sign in to apply on DAHLIA. <a href='%{url}' target='_blank'>Get help creating an account or signing in.</a>",
   "signIn.requiredLoginsMessage": "<strong>New:</strong> you need to sign in to apply on DAHLIA. <a target='_blank' href='%{url}'>Get help creating an account or signing in.</a>",
   "signIn.resentConfirmationMessage": "Email sent. Please check your inbox.",
+  "signIn.signInButtonLabel": "Sign in to DAHLIA",
   "signIn.signInRequired": "Please sign in to your account to access this page.",
   "signIn.signedOutSuccessfully": "You have successfully logged out of your account.",
   "signIn.unknownError": "Something went wrong. Try again or refresh the page.",
