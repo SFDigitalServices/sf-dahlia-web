@@ -91,8 +91,10 @@ describe("<CreateAnAccount />", () => {
     expect(screen.getByRole("button", { name: /get a code/i })).not.toBeNull()
     expect(screen.getByRole("heading", { name: /already have an account\?/i })).not.toBeNull()
 
-    const signInLinks = screen.getAllByRole("link", { name: /^sign in$/i })
-    expect(signInLinks.some((link) => link.getAttribute("href") === "/sign-in")).toBe(true)
+    const signInLink = screen.getByRole("link", {
+      name: "Sign in to DAHLIA if you already have an account",
+    })
+    expect(signInLink.getAttribute("href")).toBe("/sign-in")
 
     expect(screen.getByRole("heading", { name: /get help/i })).not.toBeNull()
   })
@@ -105,6 +107,17 @@ describe("<CreateAnAccount />", () => {
       name: "Get a code to set up a DAHLIA account",
     })
     expect(getCodeButton).toHaveTextContent("Get a code")
+  })
+
+  // Given I'm on the create account page
+  // When a screen reader focuses the "Sign in" link
+  // Then it announces "Sign in to DAHLIA if you already have an account", and it still goes to sign in
+  it("gives the Sign in link a descriptive accessible name", () => {
+    const signInLink = screen.getByRole("link", {
+      name: "Sign in to DAHLIA if you already have an account",
+    })
+    expect(signInLink).toHaveTextContent("Sign in")
+    expect(signInLink.getAttribute("href")).toBe("/sign-in")
   })
 
   it("shows an error when email is missing", async () => {

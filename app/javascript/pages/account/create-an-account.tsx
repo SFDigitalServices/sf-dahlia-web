@@ -95,7 +95,12 @@ const CreateAnAccountPage = () => {
         <Heading priority={2} size="lg" className={styles.alreadyHaveAccount}>
           {t("createAccount.alreadyHaveAccount")}
         </Heading>
-        <Button variant="primary-outlined" size="sm" href={getSignInPath()}>
+        <Button
+          variant="primary-outlined"
+          size="sm"
+          href={getSignInPath()}
+          ariaLabel={t("createAccount.signInButtonLabel")}
+        >
           {t("nav.signIn")}
         </Button>
       </Card.Section>
