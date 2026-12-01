@@ -274,7 +274,9 @@ describe("<EnterVerificationCode />", () => {
     expect(screen.getByRole("button", { name: t("createAccount.confirmCode") })).not.toBeNull()
     expect(screen.getByText(t("createAccount.emailSent"))).not.toBeNull()
     expect(screen.getByText(t("createAccount.sendAgainIn", { smart_count: 30 }))).not.toBeNull()
-    expect(screen.queryByRole("button", { name: t("createAccount.sendAgain") })).toBeNull()
+    expect(
+      screen.queryByRole("button", { name: t("signIn.newAccount.sendEmailAgainButton") })
+    ).toBeNull()
     expect(screen.getByRole("button", { name: t("createAccount.howToUseCode") })).not.toBeNull()
     expect(screen.getByRole("heading", { name: t("createAccount.getHelp") })).not.toBeNull()
     expect(
@@ -364,7 +366,9 @@ describe("<EnterVerificationCode />", () => {
   it("resends the code", async () => {
     expireResendVerificationCode()
 
-    fireEvent.click(screen.getByRole("button", { name: t("createAccount.sendAgain") }))
+    fireEvent.click(
+      screen.getByRole("button", { name: t("signIn.newAccount.sendEmailAgainButton") })
+    )
     await act(async () => {
       await Promise.resolve()
     })
@@ -372,7 +376,9 @@ describe("<EnterVerificationCode />", () => {
     expect(mockSignUpSendEmailCode).toHaveBeenCalledTimes(1)
     expect(screen.getByText(t("createAccount.emailSent"))).not.toBeNull()
     expect(screen.getByText(t("createAccount.sendAgainIn", { smart_count: 30 }))).not.toBeNull()
-    expect(screen.queryByRole("button", { name: t("createAccount.sendAgain") })).toBeNull()
+    expect(
+      screen.queryByRole("button", { name: t("signIn.newAccount.sendEmailAgainButton") })
+    ).toBeNull()
   })
 
   it("shows a too many codes error when resend is rate-limited", async () => {
@@ -382,7 +388,9 @@ describe("<EnterVerificationCode />", () => {
     })
     expireResendVerificationCode()
 
-    fireEvent.click(screen.getByRole("button", { name: t("createAccount.sendAgain") }))
+    fireEvent.click(
+      screen.getByRole("button", { name: t("signIn.newAccount.sendEmailAgainButton") })
+    )
     await act(async () => {
       await Promise.resolve()
     })
@@ -405,7 +413,9 @@ describe("<EnterVerificationCode />", () => {
     })
 
     expireResendVerificationCode()
-    fireEvent.click(screen.getByRole("button", { name: t("createAccount.sendAgain") }))
+    fireEvent.click(
+      screen.getByRole("button", { name: t("signIn.newAccount.sendEmailAgainButton") })
+    )
     await act(async () => {
       await Promise.resolve()
     })
@@ -436,9 +446,21 @@ describe("<EnterVerificationCode />", () => {
 
     expireResendVerificationCode()
 
-    expect(screen.getByRole("button", { name: t("createAccount.sendAgain") })).not.toBeNull()
+    expect(
+      screen.getByRole("button", { name: t("signIn.newAccount.sendEmailAgainButton") })
+    ).not.toBeNull()
     expect(screen.queryByText(t("createAccount.emailSent"))).toBeNull()
     expect(screen.queryByText(t("createAccount.sendAgainIn", { smart_count: 1 }))).toBeNull()
+  })
+
+  // Given I'm on a code entry page and the resend countdown has finished
+  // When I look at the resend control
+  // Then it says "Send email again", for sighted and screen reader users alike
+  it("labels the resend control 'Send email again'", () => {
+    expireResendVerificationCode()
+
+    const resendButton = screen.getByRole("button", { name: "Send email again" })
+    expect(resendButton).toHaveTextContent("Send email again")
   })
 
   it("redirects to sign-in when clerk is disabled", async () => {
@@ -928,7 +950,9 @@ describe("<EnterVerificationCode />", () => {
     await renderAndLoadAsync(<EnterVerificationCode assetPaths={{}} />)
 
     expireResendVerificationCode()
-    fireEvent.click(screen.getByRole("button", { name: t("createAccount.sendAgain") }))
+    fireEvent.click(
+      screen.getByRole("button", { name: t("signIn.newAccount.sendEmailAgainButton") })
+    )
     await act(async () => {
       await Promise.resolve()
     })
@@ -936,7 +960,9 @@ describe("<EnterVerificationCode />", () => {
     expect(mockSignInSendCode).toHaveBeenCalledTimes(1)
     expect(screen.getByText(t("createAccount.emailSent"))).not.toBeNull()
     expect(screen.getByText(t("createAccount.sendAgainIn", { smart_count: 30 }))).not.toBeNull()
-    expect(screen.queryByRole("button", { name: t("createAccount.sendAgain") })).toBeNull()
+    expect(
+      screen.queryByRole("button", { name: t("signIn.newAccount.sendEmailAgainButton") })
+    ).toBeNull()
   })
 
   it("shows an expired code error for sign in and gets a new code", async () => {
@@ -1098,7 +1124,9 @@ describe("<EnterVerificationCode />", () => {
     await renderAndLoadAsync(<EnterVerificationCode assetPaths={{}} />)
 
     expireResendVerificationCode()
-    fireEvent.click(screen.getByRole("button", { name: t("createAccount.sendAgain") }))
+    fireEvent.click(
+      screen.getByRole("button", { name: t("signIn.newAccount.sendEmailAgainButton") })
+    )
     await act(async () => {
       await Promise.resolve()
     })
@@ -1118,7 +1146,9 @@ describe("<EnterVerificationCode />", () => {
     await renderAndLoadAsync(<EnterVerificationCode assetPaths={{}} />)
 
     expireResendVerificationCode()
-    fireEvent.click(screen.getByRole("button", { name: t("createAccount.sendAgain") }))
+    fireEvent.click(
+      screen.getByRole("button", { name: t("signIn.newAccount.sendEmailAgainButton") })
+    )
     await act(async () => {
       await Promise.resolve()
     })
@@ -1144,7 +1174,9 @@ describe("<EnterVerificationCode />", () => {
     await user.paste("123456")
 
     expireResendVerificationCode()
-    fireEvent.click(screen.getByRole("button", { name: t("createAccount.sendAgain") }))
+    fireEvent.click(
+      screen.getByRole("button", { name: t("signIn.newAccount.sendEmailAgainButton") })
+    )
     await act(async () => {
       await Promise.resolve()
     })
@@ -1297,10 +1329,14 @@ describe("<EnterVerificationCode />", () => {
   it("resends the update email code", async () => {
     await renderUpdateEmailFlow(mockUpdateEmailUser())
     expireResendVerificationCode()
-    fireEvent.click(screen.getByRole("button", { name: t("createAccount.sendAgain") }))
+    fireEvent.click(
+      screen.getByRole("button", { name: t("signIn.newAccount.sendEmailAgainButton") })
+    )
 
     await waitFor(() => {
-      expect(screen.queryByRole("button", { name: t("createAccount.sendAgain") })).toBeNull()
+      expect(
+        screen.queryByRole("button", { name: t("signIn.newAccount.sendEmailAgainButton") })
+      ).toBeNull()
     })
   })
 
@@ -1308,7 +1344,9 @@ describe("<EnterVerificationCode />", () => {
     jest.spyOn(console, "error").mockImplementation(() => {})
     await renderUpdateEmailFlow(null)
     expireResendVerificationCode()
-    fireEvent.click(screen.getByRole("button", { name: t("createAccount.sendAgain") }))
+    fireEvent.click(
+      screen.getByRole("button", { name: t("signIn.newAccount.sendEmailAgainButton") })
+    )
 
     await waitFor(() => {
       expect(console.error).toHaveBeenCalledWith(
@@ -1325,7 +1363,9 @@ describe("<EnterVerificationCode />", () => {
       })
     )
     expireResendVerificationCode()
-    fireEvent.click(screen.getByRole("button", { name: t("createAccount.sendAgain") }))
+    fireEvent.click(
+      screen.getByRole("button", { name: t("signIn.newAccount.sendEmailAgainButton") })
+    )
 
     await waitFor(() => {
       expect(console.error).toHaveBeenCalledWith(
@@ -1514,7 +1554,9 @@ describe("<EnterVerificationCode />", () => {
     it("resends the code", async () => {
       await renderReverificationFlow(REVERIFICATION_FLOW.ADD_PASSWORD)
       expireResendVerificationCode()
-      fireEvent.click(screen.getByRole("button", { name: t("createAccount.sendAgain") }))
+      fireEvent.click(
+        screen.getByRole("button", { name: t("signIn.newAccount.sendEmailAgainButton") })
+      )
 
       await waitFor(() => {
         expect(mockPrepareFirstFactor).toHaveBeenCalledWith({
@@ -1529,7 +1571,9 @@ describe("<EnterVerificationCode />", () => {
       mockStartVerification.mockResolvedValue({ supportedFirstFactors: [] })
       await renderReverificationFlow(REVERIFICATION_FLOW.ADD_PASSWORD)
       expireResendVerificationCode()
-      fireEvent.click(screen.getByRole("button", { name: t("createAccount.sendAgain") }))
+      fireEvent.click(
+        screen.getByRole("button", { name: t("signIn.newAccount.sendEmailAgainButton") })
+      )
 
       await waitFor(() => {
         expect(consoleError).toHaveBeenCalledWith(
@@ -1546,7 +1590,9 @@ describe("<EnterVerificationCode />", () => {
       mockPrepareFirstFactor.mockRejectedValue(new Error("resend failed"))
       await renderReverificationFlow(REVERIFICATION_FLOW.ADD_PASSWORD)
       expireResendVerificationCode()
-      fireEvent.click(screen.getByRole("button", { name: t("createAccount.sendAgain") }))
+      fireEvent.click(
+        screen.getByRole("button", { name: t("signIn.newAccount.sendEmailAgainButton") })
+      )
 
       await waitFor(() => {
         expect(consoleError).toHaveBeenCalledWith(

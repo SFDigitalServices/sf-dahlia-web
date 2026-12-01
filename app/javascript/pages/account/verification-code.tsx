@@ -492,7 +492,7 @@ const EnterVerificationCodePage = ({
                     void onResend()
                   }}
                 >
-                  {t("createAccount.sendAgain")}
+                  {t("signIn.newAccount.sendEmailAgainButton")}
                 </Button>
               )}
             </span>
