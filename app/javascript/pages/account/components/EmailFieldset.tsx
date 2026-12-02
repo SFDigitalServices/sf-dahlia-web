@@ -127,7 +127,7 @@ const EmailFieldset = ({
     <Fieldset
       hasError={errors?.email}
       label={label ?? t("label.emailAddress")}
-      note={note}
+      note={note && <span id="email-fieldset-note">{note}</span>}
       className={styles.emailFieldset}
     >
       <Field
@@ -143,6 +143,7 @@ const EmailFieldset = ({
         }}
         labelClassName="sr-only"
         label="Email"
+        describedBy={note ? "email-fieldset-note" : undefined}
         error={errors?.email}
         errorMessage={
           errors?.email?.message &&
