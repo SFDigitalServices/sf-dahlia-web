@@ -132,13 +132,7 @@ const AddProfilePage = () => {
             note={t("createAccount.dobNote")}
           />
           <p className={`field-note ${styles.dobExample}`}>{t("createAccount.dobExample")}</p>
-          <Button
-            size="sm"
-            type="submit"
-            className={styles.submitButton}
-            disabled={submitting}
-            ariaLabel={t("createAccount.finishButton.aria")}
-          >
+          <Button size="sm" type="submit" className={styles.submitButton} disabled={submitting}>
             {t("createAccount.finish")}
           </Button>
         </Card.Section>

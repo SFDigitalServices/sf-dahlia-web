@@ -66,10 +66,7 @@ const renderPage = async (user: unknown = makeUser()) => {
   await renderAndLoadAsync(<UpdateEmail assetPaths={{}} />)
 }
 
-const submitEmail = async (
-  email: string,
-  buttonName = t("accountSettings.email.getCodeButton.aria")
-) => {
+const submitEmail = async (email: string, buttonName = t("createAccount.getCode")) => {
   const user = userEvent.setup()
   await user.type(screen.getByRole("textbox"), email)
   await user.click(screen.getByRole("button", { name: buttonName }))
@@ -245,24 +242,12 @@ describe("<UpdateEmail />", () => {
     }
   )
 
-  // Given I'm on the update email page
-  // When a screen reader focuses the "Get a code" button
-  // Then it announces "Get a code to confirm your email", and sighted users still see "Get a code"
-  it("gives the Get a code button a descriptive accessible name", async () => {
-    await renderPage()
-
-    const getCodeButton = screen.getByRole("button", { name: "Get a code to confirm your email" })
-    expect(getCodeButton).toHaveTextContent("Get a code")
-  })
-
   it("shows a validation error when the email is empty", async () => {
     const user = makeUser()
     await renderPage(user)
 
     await act(async () => {
-      fireEvent.submit(
-        screen.getByRole("button", { name: t("accountSettings.email.getCodeButton.aria") })
-      )
+      fireEvent.submit(screen.getByRole("button", { name: t("createAccount.getCode") }))
       await Promise.resolve()
     })
 
@@ -336,9 +321,7 @@ describe("<UpdateEmail />", () => {
     })
 
     await act(async () => {
-      fireEvent.click(
-        screen.getByRole("button", { name: t("accountSettings.email.getCodeButton.aria") })
-      )
+      fireEvent.click(screen.getByRole("button", { name: t("createAccount.getCode") }))
       await Promise.resolve()
     })
 

@@ -108,13 +108,7 @@ const ReverificationPage = () => {
           note={t("signIn.codeDescription")}
           disabled
         />
-        <Button
-          variant="primary"
-          size="sm"
-          type="submit"
-          className={styles["submitButton"]}
-          ariaLabel={t("accountSettings.reverification.getCodeButton.aria")}
-        >
+        <Button variant="primary" size="sm" type="submit" className={styles["submitButton"]}>
           {t("createAccount.getCode")}
         </Button>
       </Form>

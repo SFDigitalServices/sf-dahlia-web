@@ -300,7 +300,6 @@ const SignInFlow = () => {
           size="sm"
           type="submit"
           disabled={signInIsBusy}
-          ariaLabel={t("signIn.getCodeButton.aria")}
         >
           {t("createAccount.getCode")}
         </Button>
@@ -331,7 +330,6 @@ const SignInFlow = () => {
           size="sm"
           type="submit"
           disabled={signInIsBusy}
-          ariaLabel={t("signIn.signInButton.aria")}
         >
           {t("pageTitle.signIn")}
         </Button>
@@ -415,12 +413,7 @@ const SignInFlow = () => {
           {t("signIn.dontHaveAccount")}
         </Heading>
         <p className={styles.createAccountDescription}>{t("signIn.createAccountDescription")}</p>
-        <Button
-          variant="primary-outlined"
-          size="sm"
-          href={getCreateAccountPath()}
-          ariaLabel={t("signIn.createAccountButton.aria")}
-        >
+        <Button variant="primary-outlined" size="sm" href={getCreateAccountPath()}>
           {t("signIn.createAccount")}
         </Button>
         {returnUrl && !requiredLoginsEnabled && (

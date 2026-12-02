@@ -147,7 +147,6 @@ const AddPasswordPage = ({ flow, isAccountSettingsFlow }: AddPasswordPageProps) 
                 onClick={() => {
                   void navigate(getAddProfilePath())
                 }}
-                ariaLabel={t("createAccount.skipForNowButton.aria")}
               >
                 {t("createAccount.skipForNow")}
               </Button>

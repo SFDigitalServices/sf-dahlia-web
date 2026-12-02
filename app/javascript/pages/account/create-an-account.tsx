@@ -85,7 +85,6 @@ const CreateAnAccountPage = () => {
             size="sm"
             type="submit"
             disabled={isBusy}
-            ariaLabel={t("createAccount.getCodeButton.aria")}
           >
             {t("createAccount.getCode")}
           </Button>
@@ -95,12 +94,7 @@ const CreateAnAccountPage = () => {
         <Heading priority={2} size="lg" className={styles.alreadyHaveAccount}>
           {t("createAccount.alreadyHaveAccount")}
         </Heading>
-        <Button
-          variant="primary-outlined"
-          size="sm"
-          href={getSignInPath()}
-          ariaLabel={t("createAccount.signInButton.aria")}
-        >
+        <Button variant="primary-outlined" size="sm" href={getSignInPath()}>
           {t("nav.signIn")}
         </Button>
       </Card.Section>
