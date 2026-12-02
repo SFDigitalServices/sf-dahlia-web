@@ -352,6 +352,36 @@ RSpec.describe Api::V1::AccountController, type: :controller do
           expect(Force::AccountService).not_to have_received(:create_or_update)
         end
 
+        # DAH-4317: every settings save also sends the agency, so #update must not
+        # become a way around the rule that a counselor can't share their own account.
+        context 'when their stored contact is shared with an agency' do
+          let(:stored_agency_id) { '123' }
+          let(:agency_change_params) do
+            contact_params.merge(email: stored_email, housingCounselingAgencyId: '456')
+          end
+
+          before do
+            allow(Force::AccountService).to receive(:get)
+              .with(contact_id)
+              .and_return(
+                'email' => stored_email,
+                'housingCounselingAgencyId' => stored_agency_id,
+              )
+          end
+
+          # Given the housing counselor flag is on
+          #   And a housing counselor signed in as themselves
+          #   And their stored contact has agency '123'
+          # When they save settings with agency '456' (email unchanged)
+          # Then it is refused (403) and Salesforce is not updated
+          it 'refuses an agency change and does not update Salesforce' do
+            put :update, params: { contact: agency_change_params }
+
+            expect(response).to have_http_status(:forbidden)
+            expect(Force::AccountService).not_to have_received(:create_or_update)
+          end
+        end
+
         # Fails closed through ApiController's catch-all: the save never happens.
         # The response body (error class and message) is the pre-existing
         # render_err behavior, tracked separately (DAH-4230 follow-up ticket 10).

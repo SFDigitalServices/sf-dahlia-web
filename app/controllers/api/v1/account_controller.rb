@@ -17,6 +17,7 @@ class Api::V1::AccountController < ApiController
                 only: %i[update create_profile update_housing_counselor]
   before_action :reject_housing_counselor_email_change, only: %i[update update_housing_counselor]
   before_action :reject_housing_counselor_self_share, only: %i[update_housing_counselor]
+  before_action :reject_housing_counselor_agency_change, only: %i[update]
 
   def my_applications
     contact_id = effective_contact_id.presence
@@ -187,6 +188,25 @@ class Api::V1::AccountController < ApiController
     return unless signed_in_as_housing_counselor?
 
     render json: { error: 'forbidden' }, status: :forbidden
+  end
+
+  def reject_housing_counselor_agency_change
+    return unless hc_session_feature_enabled?
+    return unless changes_stored_agency?
+    return unless signed_in_as_housing_counselor?
+
+    render json: { error: 'forbidden' }, status: :forbidden
+  end
+
+  def changes_stored_agency?
+    return false unless account_params.key?(:housingCounselingAgencyId)
+    return false if current_user.salesforce_contact_id.blank?
+
+    account_params[:housingCounselingAgencyId].to_s != stored_contact_agency.to_s
+  end
+
+  def stored_contact_agency
+    Force::AccountService.get(current_user.salesforce_contact_id)&.dig('housingCounselingAgencyId')
   end
 
   def reject_housing_counselor_self_share
