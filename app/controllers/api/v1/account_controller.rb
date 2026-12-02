@@ -16,6 +16,7 @@ class Api::V1::AccountController < ApiController
   before_action :reject_write_while_delegated,
                 only: %i[update create_profile update_housing_counselor]
   before_action :reject_housing_counselor_email_change, only: %i[update update_housing_counselor]
+  before_action :reject_housing_counselor_self_share, only: %i[update_housing_counselor]
 
   def my_applications
     contact_id = effective_contact_id.presence
@@ -183,6 +184,13 @@ class Api::V1::AccountController < ApiController
   def reject_housing_counselor_email_change
     return unless hc_session_feature_enabled?
     return unless changes_stored_email?
+    return unless signed_in_as_housing_counselor?
+
+    render json: { error: 'forbidden' }, status: :forbidden
+  end
+
+  def reject_housing_counselor_self_share
+    return unless hc_session_feature_enabled?
     return unless signed_in_as_housing_counselor?
 
     render json: { error: 'forbidden' }, status: :forbidden

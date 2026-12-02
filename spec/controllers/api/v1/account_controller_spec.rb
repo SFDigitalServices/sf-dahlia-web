@@ -622,6 +622,38 @@ RSpec.describe Api::V1::AccountController, type: :controller do
       end
     end
 
+    # DAH-4317: a counselor's own account can't be shared or unshared with an agency.
+    # Given the housing counselor flag is on
+    #   And a housing counselor signed in as themselves
+    # When they share their account with an agency (email unchanged)
+    # Then it is refused, Salesforce is not updated, and no access emails are sent
+    context 'when a housing counselor acting as themselves shares their account' do
+      before do
+        allow(Force::HousingCounselorService).to receive(:housing_counselor?)
+          .with(contact_id)
+          .and_return(true)
+      end
+
+      it 'refuses the share and sends no access emails' do
+        put :update_housing_counselor, params: { contact: contact_params }
+
+        expect(response).to have_http_status(:forbidden)
+        expect(Force::AccountService).not_to have_received(:create_or_update)
+        expect(DahliaBackend::MessageService)
+          .not_to have_received(:send_housing_counselor_access)
+      end
+
+      it 'refuses an unshare and sends no access emails' do
+        put :update_housing_counselor,
+            params: { contact: contact_params.merge(housingCounselingAgencyId: '') }
+
+        expect(response).to have_http_status(:forbidden)
+        expect(Force::AccountService).not_to have_received(:create_or_update)
+        expect(DahliaBackend::MessageService)
+          .not_to have_received(:send_housing_counselor_access)
+      end
+    end
+
     context 'when Clerk session is missing' do
       before { allow(controller).to receive(:clerk).and_return(nil) }
 
