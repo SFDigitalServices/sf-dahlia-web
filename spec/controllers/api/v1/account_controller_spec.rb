@@ -380,6 +380,24 @@ RSpec.describe Api::V1::AccountController, type: :controller do
             expect(response).to have_http_status(:forbidden)
             expect(Force::AccountService).not_to have_received(:create_or_update)
           end
+
+          # Given the housing counselor flag is on
+          #   And a housing counselor signed in as themselves
+          #   And their stored contact has agency '123'
+          # When they save their name, phone, or DOB (agency and email unchanged)
+          # Then the save succeeds, without asking Salesforce whether they are a counselor
+          it 'saves other settings when the agency is unchanged' do
+            put :update, params: {
+              contact: contact_params.merge(
+                email: stored_email,
+                housingCounselingAgencyId: stored_agency_id,
+              ),
+            }
+
+            expect(response).to have_http_status(:ok)
+            expect(Force::AccountService).to have_received(:create_or_update)
+            expect(Force::HousingCounselorService).not_to have_received(:housing_counselor?)
+          end
         end
 
         # Fails closed through ApiController's catch-all: the save never happens.
