@@ -206,7 +206,7 @@ class Api::V1::AccountController < ApiController
   end
 
   def stored_contact_agency
-    Force::AccountService.get(current_user.salesforce_contact_id)&.dig('housingCounselingAgencyId')
+    stored_contact&.dig('housingCounselingAgencyId')
   end
 
   def reject_housing_counselor_self_share
@@ -227,7 +227,13 @@ class Api::V1::AccountController < ApiController
   end
 
   def stored_contact_email
-    Force::AccountService.get(current_user.salesforce_contact_id)&.dig('email')
+    stored_contact&.dig('email')
+  end
+
+  # The email and agency guards both compare against this record on every settings
+  # save, so it is fetched from Salesforce once per request.
+  def stored_contact
+    @stored_contact ||= Force::AccountService.get(current_user.salesforce_contact_id)
   end
 
   def signed_in_as_housing_counselor?
