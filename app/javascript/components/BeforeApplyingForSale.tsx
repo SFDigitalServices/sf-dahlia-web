@@ -36,7 +36,7 @@ export const BeforeApplyingForSale = ({ beforeApplyingType }: BeforeApplyingForS
     listItems = [
       {
         content: renderMarkup(
-          `${t("listingsForSale.beforeApplyingHabitat.step1", {
+          `${t("listingsForSale.beforeApplyingHabitat.step1.v2", {
             url: "https://habitatgsf.org/amber-drive-sf/",
           })}`
         ),

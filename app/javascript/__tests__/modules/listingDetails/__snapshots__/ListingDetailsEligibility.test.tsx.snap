@@ -8257,13 +8257,7 @@ exports[`ListingDetailsEligibility displays listing details eligibility section 
             <p
               class="primary-lighter-markup-link"
             >
-              Go to a 
-              <a
-                href="https://habitatgsf.org/amber-drive-sf/"
-                target="_blank"
-              >
-                Habitat for Humanity information session
-              </a>
+              Go to a Habitat for Humanity information session
             </p>
           </li>
           <li
