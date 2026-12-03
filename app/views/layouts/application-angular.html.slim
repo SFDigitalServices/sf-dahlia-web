@@ -39,6 +39,8 @@ html lang="en" ng-app="dahlia" ng-strict-di="" ng-controller="SharedController"
     / Clerk in Angular via the $auth shim (config/clerkAuthShim.js.coffee)
     / ClerkOrDeviseAuth.clerk_enabled? is defined in app/controllers/concerns/clerk_or_devise_auth.rb
     - clerk_auth_angular = ENV['CLERK_PUBLISHABLE_KEY'].present? && ClerkOrDeviseAuth.clerk_enabled?(request.remote_ip)
+    / signed-out visitors must sign in to apply; only applies with Clerk on (clerkSessionResolve in angularRoutes)
+    - required_logins_angular = clerk_auth_angular && ClerkOrDeviseAuth.required_logins?(request.remote_ip)
     - if clerk_auth_angular
       - clerk_frontend_api = Base64.decode64(ENV['CLERK_PUBLISHABLE_KEY'].split('_', 3).last).chomp('$')
       / defer, not async: deferred scripts run before DOMContentLoaded, when ng-app bootstraps,
@@ -119,3 +121,4 @@ html lang="en" ng-app="dahlia" ng-strict-di="" ng-controller="SharedController"
       var ACCOUNT_INFORMATION_PAGES_REACT = "#{ENV['ACCOUNT_INFORMATION_PAGES_REACT']}"
       var APPLICATION_AUTOFILL_IMPROVEMENTS = "#{ENV['APPLICATION_AUTOFILL_IMPROVEMENTS']}"
       var CLERK_AUTH_ANGULAR = #{clerk_auth_angular}
+      var REQUIRED_LOGINS_ANGULAR = #{required_logins_angular}
