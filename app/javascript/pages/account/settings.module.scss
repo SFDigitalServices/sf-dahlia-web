@@ -32,8 +32,9 @@
 }
 
 .settingsDescription {
-  @extend .settingsText;
+  font-size: var(--seeds-font-size-sm);
   padding-top: var(--seeds-s4);
+  color: var(--seeds-text-color);
 }
 
 .settingsOrderedList {
