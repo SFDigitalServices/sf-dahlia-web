@@ -53,7 +53,8 @@ describe("Rental listings directory page", () => {
     cy.get("#upcoming-lotteries").isInViewport()
   })
 
-  it("does not redirect to sign in page when there is no user session", () => {
+  // Angular reads Clerk and required logins from the server's Unleash, which has both on
+  it("redirects to the sign in page when there is no user session", () => {
     interceptUnleashFlags()
 
     cy.intercept("/api/v1/listings/a0W0P00000Hc7RcUAJ.json", {
@@ -67,9 +68,6 @@ describe("Rental listings directory page", () => {
         cy.wait("@listingDetails").its("response.statusCode").should("eq", 200)
       })
     cy.contains("a", "Apply Online").click()
-    cy.contains("Let's get started")
-    cy.contains("a", "Rent").click()
-    cy.wait(5000)
-    cy.url().should("not.contain", "/sign-in")
+    cy.url().should("include", "/sign-in")
   })
 })

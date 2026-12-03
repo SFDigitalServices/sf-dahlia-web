@@ -18,6 +18,16 @@ module ClerkOrDeviseAuth
     enabled
   end
 
+  REQUIRED_LOGINS_FLAG = 'temp.webapp.requiredLogins'
+
+  # signed-out visitors can't apply as guests: the Angular route guard sends them to
+  # sign in, and authenticate_submit! rejects guest submits. Only checked with Clerk on.
+  def self.required_logins?(remote_ip)
+    Rails.configuration.unleash.is_enabled?(
+      REQUIRED_LOGINS_FLAG, Unleash::Context.new(remote_address: remote_ip)
+    )
+  end
+
   def authenticate_user!(*)
     return super unless clerk_auth?
     return if clerk_user_id.present?
