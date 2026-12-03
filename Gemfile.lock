@@ -693,7 +693,7 @@ GEM
     websocket-driver (0.8.2)
       base64
       websocket-extensions (>= 0.1.0)
-    websocket-extensions (0.1.5)
+    websocket-extensions (0.2.0)
     yggdrasil-engine (1.1.1-aarch64-linux)
       ffi (~> 1.17.2)
     yggdrasil-engine (1.1.1-aarch64-linux-musl)
