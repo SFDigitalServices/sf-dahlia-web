@@ -228,7 +228,7 @@ const EmailSection = () => {
 
   return (
     <FormSection>
-      <Heading size="md">{t("accountSettings.email.title")}</Heading>
+      <Heading size="lg">{t("accountSettings.email.title")}</Heading>
       <p className={settingsStyles.settingsDescription}>{t("accountSettings.email.description")}</p>
       {emailLocked && <HousingCounselorEmailMessage />}
       <div className={settingsStyles.settingsEmailFieldset}>
