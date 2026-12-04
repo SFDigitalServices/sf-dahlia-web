@@ -1822,6 +1822,7 @@
   "listingsForSale.beforeApplyingHabitat.readFullList": "Basahin <a href='%{url}' target='_blank'>ang kumpletong listahan ng mga kinakailangan</a> para sa higit pang detalye.",
   "listingsForSale.beforeApplyingHabitat.rulesAreDifferent": "May mga patakaran ang mga yunit na ito na iba sa iba pang listahan ng pag-aari sa DAHLIA. Tiyaking ikaw ay:",
   "listingsForSale.beforeApplyingHabitat.step1": "Dumalo sa isang <a href='%{url}' target='_blank'>sesyon para sa pagbibigay ng impormasyon ng Habitat for Humanity</a>",
+  "listingsForSale.beforeApplyingHabitat.step1.v2": "Dumalo sa isang sesyon para sa pagbibigay ng impormasyon ng Habitat for Humanity",
   "listingsForSale.beforeApplyingHabitat.step2": "Hindi nagmay-ari ng residensyal na ari-arian sa nakalipas na 3 taon",
   "listingsForSale.beforeApplyingHabitat.step3": "Nakakatugon sa <a href='%{url}' target='_blank'>mga kinakailangan sa kita</a>",
   "listingsForSale.beforeApplyingHabitat.step4": "May credit score na 650 o mas mataas",
