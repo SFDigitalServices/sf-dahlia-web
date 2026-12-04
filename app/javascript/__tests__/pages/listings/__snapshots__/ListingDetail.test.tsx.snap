@@ -338,7 +338,7 @@ exports[`Listing Detail renders a habitat listing 1`] = `
                 >
                   These units are offered by 
                   <a
-                    href="https://habitatgsf.org/amber-drive-sf/"
+                    href="https://habitatgsf.org"
                     target="_blank"
                   >
                     Habitat for Humanity Greater San Francisco
@@ -355,8 +355,7 @@ exports[`Listing Detail renders a habitat listing 1`] = `
                   >
                     You must go to a 
                     <a
-                      href="https://habitatgsf.org/amber-drive-sf/"
-                      target="_blank"
+                      href="#information-sessions"
                     >
                       Habitat for Humanity information session
                     </a>
