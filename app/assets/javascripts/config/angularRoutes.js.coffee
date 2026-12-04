@@ -10,7 +10,8 @@
     $urlMatcherFactoryProvider.strictMode(false)
 
     # with the Clerk flag on, a signed-in user needs a profile to apply: send them to add-profile.
-    # Signed-out visitors apply as guests. Used on both the apply-welcome and apply pages.
+    # Signed-out visitors apply as guests, unless the required logins flag is on: then they go to sign in.
+    # Used on the apply-welcome, apply, and submitted application pages.
     # TODO(DAH-4366): CLERK MIGRATION - DEVISE TECH DEBT TO REMOVE (drop the flag check)
     clerkSessionResolve = [
       '$q', '$window', '$stateParams', 'AccountService', 'ClerkShim', 'SharedService', 'ShortFormApplicationService',
@@ -18,7 +19,12 @@
         return true unless $window.CLERK_AUTH_ANGULAR
         ClerkShim.initClerk().then(
           (clerk) ->
-            return true unless clerk.session
+            unless clerk.session
+              return true unless $window.REQUIRED_LOGINS_ANGULAR
+              $window.removeEventListener('beforeunload', ShortFormApplicationService.onExit)
+              ClerkShim.leaveFor(SharedService.buildUrl({name: 'dahlia.sign-in'}, $stateParams))
+              # never resolve, so the application doesn't load or autosave while the browser leaves
+              return $q.defer().promise
             # a Clerk user has no Salesforce contact (404) until they finish add-profile
             AccountService.validateUser().then(
               -> true
@@ -29,8 +35,9 @@
                 # never resolve, so the application doesn't load or autosave while the browser leaves
                 $q.defer().promise
             )
-          # Clerk didn't load (e.g. the script was blocked), so no one can be signed in: apply as a guest
-          -> true
+          # Clerk didn't load (e.g. the script was blocked), so no one can be signed in: apply as a guest,
+          # unless the required logins flag is on: then fail the transition (the route error handler takes over)
+          -> if $window.REQUIRED_LOGINS_ANGULAR then $q.reject(status: 503) else true
         )
     ]
 
@@ -756,7 +763,8 @@
           templateUrl: 'short-form/templates/b0-autofill-preview.html'
       resolve:
         # autofill-preview requires you to be logged in
-        auth: ['$auth', ($auth) ->
+        # 'clerkSession' makes this wait for the sign-in guard, so a signed-out user goes to sign in
+        auth: ['$auth', 'clerkSession', ($auth, clerkSession) ->
           $auth.validateUser()
         ]
         autofill: [
@@ -1174,9 +1182,11 @@
           templateUrl: 'short-form/templates/review-application.html'
           controller: 'ShortFormApplicationController'
       resolve:
+        clerkSession: clerkSessionResolve
         application: [
-          '$stateParams', '$state', '$q', 'ShortFormApplicationService',
-          ($stateParams, $state, $q, ShortFormApplicationService) ->
+          # 'clerkSession' is part of the params so a signed-out user goes to sign in before the fetch fails
+          '$stateParams', '$state', '$q', 'ShortFormApplicationService', 'clerkSession',
+          ($stateParams, $state, $q, ShortFormApplicationService, clerkSession) ->
             deferred = $q.defer()
             ShortFormApplicationService.getApplication($stateParams.id).then( ->
               if !ShortFormApplicationService.applicationWasSubmitted()
@@ -1200,7 +1210,8 @@
           templateUrl: 'short-form/templates/continue-previous-draft.html'
           controller: 'ShortFormApplicationController'
       resolve:
-        auth: ['$auth', ($auth) ->
+        # 'clerkSession' makes this wait for the sign-in guard, so a signed-out user goes to sign in
+        auth: ['$auth', 'clerkSession', ($auth, clerkSession) ->
           $auth.validateUser()
         ]
       onEnter: [
@@ -1218,7 +1229,8 @@
           controller: 'ShortFormApplicationController'
       resolve:
         legacyAccountFlow: legacyAccountFlowResolve
-        auth: ['$auth', ($auth) ->
+        # 'clerkSession' makes this wait for the sign-in guard, so a signed-out user goes to sign in
+        auth: ['$auth', 'clerkSession', ($auth, clerkSession) ->
           $auth.validateUser()
         ]
       onEnter: [
@@ -1236,7 +1248,8 @@
           controller: 'ShortFormApplicationController'
       resolve:
         legacyAccountFlow: legacyAccountFlowResolve
-        auth: ['$auth', ($auth) ->
+        # 'clerkSession' makes this wait for the sign-in guard, so a signed-out user goes to sign in
+        auth: ['$auth', 'clerkSession', ($auth, clerkSession) ->
           $auth.validateUser()
         ]
     })
