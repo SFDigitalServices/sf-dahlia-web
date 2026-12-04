@@ -1822,6 +1822,7 @@
   "listingsForSale.beforeApplyingHabitat.readFullList": "Para obtener más detalles, lea <a href='%{url}' target='_blank'>la lista completa de requisitos</a>.",
   "listingsForSale.beforeApplyingHabitat.rulesAreDifferent": "Estas unidades poseen normas diferentes de otros anuncios de propiedad en DAHLIA. Asegúrese de:",
   "listingsForSale.beforeApplyingHabitat.step1": "asistir a una <a href='%{url}' target='_blank'>sesión informativa de Habitat for Humanity</a>",
+  "listingsForSale.beforeApplyingHabitat.step1.v2": "asistir a una sesión informativa de Habitat for Humanity",
   "listingsForSale.beforeApplyingHabitat.step2": "No haber sido propietario de una propiedad residencial en los últimos 3 años",
   "listingsForSale.beforeApplyingHabitat.step3": "cumplir con los <a href='%{url}' target='_blank'>requisitos de ingresos</a>",
   "listingsForSale.beforeApplyingHabitat.step4": "Tener una puntuación de crédito de 650 o mayor",
