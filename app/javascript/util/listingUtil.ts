@@ -867,3 +867,25 @@ export const isDeadlinePassed = (deadline: string) => {
 export const filterAvailableUnits = (units: RailsUnit[]): RailsUnit[] => {
   return units.filter((unit) => unit.Status === "Available")
 }
+
+const HABITAT_ELIGIBILITY_REQUIREMENTS_FALLBACK_URL = "https://habitatgsf.org/amber-drive-sf/"
+
+const isHttpUrl = (urlString: string) => {
+  try {
+    const url = new URL(urlString)
+    return url.protocol === "http:" || url.protocol === "https:"
+  } catch {
+    return false
+  }
+}
+
+// The translations interpolate the URL into a single-quoted href, so a quote
+// could end the attribute early.
+const isSafeHabitatLinkUrl = (urlString: string) => isHttpUrl(urlString) && !urlString.includes("'")
+
+export const habitatEligibilityRequirementsUrl = (buildingSelectionCriteriaUrl?: string) => {
+  if (!buildingSelectionCriteriaUrl) return HABITAT_ELIGIBILITY_REQUIREMENTS_FALLBACK_URL
+  return isSafeHabitatLinkUrl(buildingSelectionCriteriaUrl)
+    ? buildingSelectionCriteriaUrl
+    : HABITAT_ELIGIBILITY_REQUIREMENTS_FALLBACK_URL
+}

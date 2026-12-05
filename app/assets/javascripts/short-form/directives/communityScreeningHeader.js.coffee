@@ -1,3 +1,20 @@
+HABITAT_INFORMATION_SESSION_FALLBACK_URL = 'https://habitatgsf.org/amber-drive-info/'
+
+isHttpUrl = (url) ->
+  try
+    new URL(url).protocol in ['http:', 'https:']
+  catch error
+    false
+
+# The translation interpolates the URL into a single-quoted href, so a quote
+# could end the attribute early.
+isSafeHabitatLinkUrl = (url) ->
+  isHttpUrl(url) and url.indexOf("'") == -1
+
+habitatInformationSessionUrl = (listing) ->
+  url = listing.Building_Selection_Criteria
+  if isSafeHabitatLinkUrl(url) then url else HABITAT_INFORMATION_SESSION_FALLBACK_URL
+
 angular.module('dahlia.directives')
 .directive 'communityScreeningHeader', ['$translate', ($translate) ->
   replace: true
@@ -38,7 +55,7 @@ angular.module('dahlia.directives')
         scope.communityEligibilityErrorMsg.push($translate.instant('error.accessible_only_anyone'))
       when 'Habitat for Humanity'
         scope.title = $translate.instant('a2_community_screening.habitat.you_or_anyone')
-        scope.description = $translate.instant('a2_community_screening.habitat.you_or_anyone_desc', {url: "https://habitatgsf.org/amber-drive-info/ "})
+        scope.description = $translate.instant('a2_community_screening.habitat.you_or_anyone_desc', {url: habitatInformationSessionUrl(listing)})
         scope.labels.communityScreeningYes = $translate.instant('a2_community_screening.habitat.yes_i_attended')
         scope.communityEligibilityErrorMsg.push($translate.instant('error.habitat'))
 
