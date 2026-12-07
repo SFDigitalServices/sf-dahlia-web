@@ -12,7 +12,7 @@ export const ListingDetailsInfoSession = ({ listing }: ListingDetailsInfoSession
   return (
     <>
       {listing.Information_Sessions?.length > 0 ? (
-        <div className="border-b border-gray-400 md:border-b-0">
+        <div id="information-sessions" className="border-b border-gray-400 md:border-b-0">
           <EventSection
             dateClassName="normal-case"
             sectionHeader={true}
