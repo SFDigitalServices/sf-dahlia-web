@@ -78,8 +78,8 @@ gem 'oj_mimic_json'
 
 # Devise authentication
 # Note: devise 4.7.2 is unverified and causes undefined method `rails51?' errors.
-gem 'devise', '4.9.3'
-gem 'devise_token_auth', '~> 1.2.1'
+gem 'devise', '5.0.4'
+gem 'devise_token_auth', '~> 1.3.0'
 
 # Clerk authentication
 gem 'clerk-sdk-ruby', '~> 8.0.0', require: false
@@ -135,7 +135,7 @@ group :test do
 end
 
 group :development do
-  gem 'rubocop', '~> 1.49', require: false
+  gem 'rubocop', '~> 1.93', require: false
   gem 'rails_best_practices'
   gem 'overcommit'
   # Spring speeds up development by keeping your application running in the

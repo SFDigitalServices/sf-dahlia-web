@@ -338,7 +338,7 @@ exports[`Listing Detail renders a habitat listing 1`] = `
                 >
                   These units are offered by 
                   <a
-                    href="https://habitatgsf.org/amber-drive-sf/"
+                    href="https://habitatgsf.org"
                     target="_blank"
                   >
                     Habitat for Humanity Greater San Francisco
@@ -355,8 +355,7 @@ exports[`Listing Detail renders a habitat listing 1`] = `
                   >
                     You must go to a 
                     <a
-                      href="https://habitatgsf.org/amber-drive-sf/"
-                      target="_blank"
+                      href="#information-sessions"
                     >
                       Habitat for Humanity information session
                     </a>
@@ -396,44 +395,10 @@ exports[`Listing Detail renders a habitat listing 1`] = `
               >
                 Income Range
               </h4>
-              <p>
-                To be eligible for a Habitat for Humanity Greater San Francisco home in this listing, your household income needs to be between 76% and 100% Area Median Income (AMI) as listed below.
-              </p>
               <p
-                class="mt-4"
+                class="mb-4"
               >
-                For income calculations, household size includes everyone (all ages) living in the unit.
-              </p>
-              <div
-                class="mt-4"
-              >
-                <p
-                  class="primary-lighter-markup-link"
-                >
-                  People in your household may need 
-                  <a
-                    href="https://sf.gov/information/special-calculations-household-income"
-                    target="_blank"
-                  >
-                    special income calculations
-                  </a>
-                   if they:
-                </p>
-              </div>
-              <ul
-                class="list-disc ml-6"
-              >
-                <li>
-                  Are full-time students (but not the primary applicant).
-                </li>
-                <li>
-                  Receive non-taxable income (non-taxable income might include SSI, SSDI, child support payments, and worker’s compensation benefits).
-                </li>
-              </ul>
-              <p
-                class="mt-4"
-              >
-                Your income must be in this range:
+                To qualify, your income must be in this range:
               </p>
             </div>
             <div
@@ -1420,13 +1385,7 @@ exports[`Listing Detail renders a habitat listing 1`] = `
                             <p
                               class="primary-lighter-markup-link"
                             >
-                              Go to a 
-                              <a
-                                href="https://habitatgsf.org/amber-drive-sf/"
-                                target="_blank"
-                              >
-                                Habitat for Humanity information session
-                              </a>
+                              Go to a Habitat for Humanity information session
                             </p>
                           </li>
                           <li
@@ -1440,13 +1399,7 @@ exports[`Listing Detail renders a habitat listing 1`] = `
                             <p
                               class="primary-lighter-markup-link"
                             >
-                              Meet the 
-                              <a
-                                href="https://www.sf.gov/sites/default/files/2024-08/Inclusionary%20Affordable%20Housing%20Monitoring%20and%20Procedures%20Manual%20Final%207.25.24.pdf"
-                                target="_blank"
-                              >
-                                income requirements
-                              </a>
+                              Meet the income requirements above
                             </p>
                           </li>
                         </ol>
@@ -1643,13 +1596,7 @@ exports[`Listing Detail renders a habitat listing 1`] = `
                           <p
                             class="primary-lighter-markup-link"
                           >
-                            Go to a 
-                            <a
-                              href="https://habitatgsf.org/amber-drive-sf/"
-                              target="_blank"
-                            >
-                              Habitat for Humanity information session
-                            </a>
+                            Go to a Habitat for Humanity information session
                           </p>
                         </li>
                         <li
@@ -1663,13 +1610,7 @@ exports[`Listing Detail renders a habitat listing 1`] = `
                           <p
                             class="primary-lighter-markup-link"
                           >
-                            Meet the 
-                            <a
-                              href="https://www.sf.gov/sites/default/files/2024-08/Inclusionary%20Affordable%20Housing%20Monitoring%20and%20Procedures%20Manual%20Final%207.25.24.pdf"
-                              target="_blank"
-                            >
-                              income requirements
-                            </a>
+                            Meet the income requirements above
                           </p>
                         </li>
                       </ol>
@@ -1905,13 +1846,7 @@ exports[`Listing Detail renders a habitat listing 1`] = `
                           <p
                             class="primary-lighter-markup-link"
                           >
-                            Go to a 
-                            <a
-                              href="https://habitatgsf.org/amber-drive-sf/"
-                              target="_blank"
-                            >
-                              Habitat for Humanity information session
-                            </a>
+                            Go to a Habitat for Humanity information session
                           </p>
                         </li>
                         <li
@@ -1925,13 +1860,7 @@ exports[`Listing Detail renders a habitat listing 1`] = `
                           <p
                             class="primary-lighter-markup-link"
                           >
-                            Meet the 
-                            <a
-                              href="https://www.sf.gov/sites/default/files/2024-08/Inclusionary%20Affordable%20Housing%20Monitoring%20and%20Procedures%20Manual%20Final%207.25.24.pdf"
-                              target="_blank"
-                            >
-                              income requirements
-                            </a>
+                            Meet the income requirements above
                           </p>
                         </li>
                       </ol>
@@ -3995,13 +3924,7 @@ exports[`Listing Detail renders a habitat listing 1`] = `
                           <p
                             class="primary-lighter-markup-link"
                           >
-                            Go to a 
-                            <a
-                              href="https://habitatgsf.org/amber-drive-sf/"
-                              target="_blank"
-                            >
-                              Habitat for Humanity information session
-                            </a>
+                            Go to a Habitat for Humanity information session
                           </p>
                         </li>
                         <li
@@ -4015,13 +3938,7 @@ exports[`Listing Detail renders a habitat listing 1`] = `
                           <p
                             class="primary-lighter-markup-link"
                           >
-                            Meet the 
-                            <a
-                              href="https://www.sf.gov/sites/default/files/2024-08/Inclusionary%20Affordable%20Housing%20Monitoring%20and%20Procedures%20Manual%20Final%207.25.24.pdf"
-                              target="_blank"
-                            >
-                              income requirements
-                            </a>
+                            Meet the income requirements above
                           </p>
                         </li>
                       </ol>
