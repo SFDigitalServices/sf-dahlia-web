@@ -453,6 +453,26 @@ RSpec.describe Api::V1::AccountController, type: :controller do
             expect(Force::HousingCounselorService)
               .not_to have_received(:housing_counselor?)
           end
+
+          # DAH-4317
+          # Given the housing counselor flag is off
+          #   And a housing counselor signed in as themselves
+          # When they save settings with a different agency
+          # Then it works as today, and no extra Salesforce lookup is made
+          it 'lets them change their agency without any extra lookup' do
+            put :update, params: {
+              contact: contact_params.merge(
+                email: stored_email,
+                housingCounselingAgencyId: '456',
+              ),
+            }
+
+            expect(response).to have_http_status(:ok)
+            expect(Force::AccountService).to have_received(:create_or_update)
+            expect(Force::AccountService).not_to have_received(:get)
+            expect(Force::HousingCounselorService)
+              .not_to have_received(:housing_counselor?)
+          end
         end
       end
 
@@ -699,6 +719,28 @@ RSpec.describe Api::V1::AccountController, type: :controller do
         expect(Force::AccountService).not_to have_received(:create_or_update)
         expect(DahliaBackend::MessageService)
           .not_to have_received(:send_housing_counselor_access)
+      end
+
+      context 'and the housing counselor flag is off' do
+        before do
+          allow(Rails.configuration.unleash).to receive(:is_enabled?)
+            .with(HousingCounselorSession::FEATURE_FLAG).and_return(false)
+        end
+
+        # Given the housing counselor flag is off
+        #   And a housing counselor signed in as themselves
+        # When they share their account with an agency
+        # Then it works as today, without asking Salesforce whether they are a counselor
+        it 'shares their account and sends the access email' do
+          put :update_housing_counselor, params: { contact: contact_params }
+
+          expect(response).to have_http_status(:ok)
+          expect(Force::AccountService).to have_received(:create_or_update)
+          expect(DahliaBackend::MessageService)
+            .to have_received(:send_housing_counselor_access)
+          expect(Force::HousingCounselorService)
+            .not_to have_received(:housing_counselor?)
+        end
       end
     end
 
