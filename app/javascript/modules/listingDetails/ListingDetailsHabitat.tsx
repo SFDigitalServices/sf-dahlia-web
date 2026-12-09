@@ -16,12 +16,14 @@ export const ListingDetailsHabitat = ({ listing }: ListingDetailsHabitatProps) =
       <Heading priority={4} styleType="underlineWeighted">
         {t("listings.habitat.payments.title")}
       </Heading>
-      <p>{t("listings.habitat.payments.p1")}</p>
+      <p>{t("listings.habitat.payments.p1.v2")}</p>
       <Heading className="mt-8" priority={4} styleType="underlineWeighted">
         {t("listings.habitat.sweatEquity.title")}
       </Heading>
-      <p>{t("listings.habitat.sweatEquity.p1")}</p>
-      <p className="mt-4">{t("listings.habitat.sweatEquity.p2")}</p>
+      <p>{t("listings.habitat.sweatEquity.p1.v2")}</p>
+      <p className="mt-4">{t("listings.habitat.sweatEquity.p2.v2")}</p>
+      <p className="mt-4">{t("listings.habitat.sweatEquity.p3")}</p>
+      <p className="mt-4">{t("listings.habitat.sweatEquity.p4")}</p>
       <Heading className="mt-8" priority={4} styleType="underlineWeighted">
         {t("listings.habitat.applicationProcess.title")}
       </Heading>
@@ -35,19 +37,19 @@ export const ListingDetailsHabitat = ({ listing }: ListingDetailsHabitatProps) =
       <ol className="list-decimal ml-8 mt-4">
         <li>
           {renderMarkup(
-            t("listings.habitat.applicationProcess.ol1", {
+            t("listings.habitat.applicationProcess.ol1.v2", {
               infoSessionLink: "#information-sessions",
             })
           )}
         </li>
         <li>{t("listings.habitat.applicationProcess.ol2")}</li>
         <li>{t("listings.habitat.applicationProcess.ol3")}</li>
-        <li>{t("listings.habitat.applicationProcess.ol4")}</li>
-        <li>{t("listings.habitat.applicationProcess.ol5")}</li>
+        <li>{t("listings.habitat.applicationProcess.ol4.v2")}</li>
+        <li>{t("listings.habitat.applicationProcess.ol5.v2")}</li>
         <li>{t("listings.habitat.applicationProcess.ol6")}</li>
-        <li>{t("listings.habitat.applicationProcess.ol7")}</li>
+        <li>{t("listings.habitat.applicationProcess.ol7.v2")}</li>
         <li>{t("listings.habitat.applicationProcess.ol8")}</li>
-        <li>{t("listings.habitat.applicationProcess.ol9")}</li>
+        <li>{t("listings.habitat.applicationProcess.ol9.v2")}</li>
         <li>{t("listings.habitat.applicationProcess.ol10")}</li>
       </ol>
       <Heading className="mt-8" priority={4} styleType="underlineWeighted">
