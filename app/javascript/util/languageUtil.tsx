@@ -172,6 +172,13 @@ export function renderMarkup(translatedString: string, allowedTags?: string) {
   )
 }
 
+/**
+ * Removes the href from each single-quoted link in a translated string, leaving a placeholder
+ * <a> that keeps link styling but goes nowhere.
+ */
+export const withoutLinkDestinations = (translatedString: string) =>
+  translatedString.replace(/ href='[^']*'/g, "")
+
 export function renderInlineMarkup(translatedString: string, allowedTags?: string) {
   return (
     <Markdown

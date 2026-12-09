@@ -20,9 +20,9 @@ import {
   isOpen,
   isRental,
   paperApplicationURLs,
-  habitatEligibilityRequirementsUrl,
+  isSafeHabitatLinkUrl,
 } from "../../util/listingUtil"
-import { getSfGovUrl, renderInlineMarkup } from "../../util/languageUtil"
+import { getSfGovUrl, renderInlineMarkup, withoutLinkDestinations } from "../../util/languageUtil"
 import "./ListingDetailsApply.scss"
 import { getAddProfilePath, getSignInPath, localizedPath } from "../../util/routeUtil"
 import { ListingState } from "../listings/ListingState"
@@ -137,6 +137,11 @@ const ApplyOnlineButton = ({ listingId }: { listingId: string }) => {
   return <ApplyButton href={applyLink} />
 }
 
+const habitatFulfillEligibilityRequirements = (buildingSelectionCriteriaUrl?: string) =>
+  isSafeHabitatLinkUrl(buildingSelectionCriteriaUrl)
+    ? t("listings.apply.fulfillEligibilityRequirements", { url: buildingSelectionCriteriaUrl })
+    : withoutLinkDestinations(t("listings.apply.fulfillEligibilityRequirements"))
+
 const StandardHowToApply = ({
   listingId,
   isListingRental,
@@ -158,13 +163,13 @@ const StandardHowToApply = ({
         <>
           <p className={"mb-4"}>
             {renderInlineMarkup(
-              t("listings.apply.fulfillEligibilityRequirements", {
-                url: isHabitatListing
-                  ? habitatEligibilityRequirementsUrl(buildingSelectionCriteriaUrl)
-                  : getSfGovUrl(
+              isHabitatListing
+                ? habitatFulfillEligibilityRequirements(buildingSelectionCriteriaUrl)
+                : t("listings.apply.fulfillEligibilityRequirements", {
+                    url: getSfGovUrl(
                       "https://sf.gov/determine-if-you-can-buy-affordable-housing-program"
                     ),
-              })
+                  })
             )}
           </p>
           {!isHabitatListing && (

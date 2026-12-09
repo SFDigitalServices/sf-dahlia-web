@@ -881,7 +881,8 @@ const isHttpUrl = (urlString: string) => {
 
 // The translations interpolate the URL into a single-quoted href, so a quote
 // could end the attribute early.
-const isSafeHabitatLinkUrl = (urlString: string) => isHttpUrl(urlString) && !urlString.includes("'")
+export const isSafeHabitatLinkUrl = (urlString?: string) =>
+  !!urlString && isHttpUrl(urlString) && !urlString.includes("'")
 
 export const habitatEligibilityRequirementsUrl = (buildingSelectionCriteriaUrl?: string) => {
   if (!buildingSelectionCriteriaUrl) return HABITAT_ELIGIBILITY_REQUIREMENTS_FALLBACK_URL

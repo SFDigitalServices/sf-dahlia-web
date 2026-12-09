@@ -22,7 +22,7 @@ jest.mock("react-router", () => ({
   useNavigate: jest.fn(),
 }))
 
-const openHabitatListingWith = (buildingSelectionCriteria: string) => ({
+const openHabitatListingWith = (buildingSelectionCriteria: string | undefined) => ({
   ...habitatListing,
   Application_Due_Date: "2032-12-02T01:00:00.000+0000",
   Building_Selection_Criteria: buildingSelectionCriteria,
@@ -79,14 +79,19 @@ describe("ListingDetailsApply", () => {
   )
 
   describe("Habitat eligibility requirements link", () => {
-    const renderEligibilityRequirementsLink = (
+    const renderHowToApply = (
       listing: React.ComponentProps<typeof ListingDetailsApply>["listing"]
-    ) => {
+    ) =>
       render(
         <MemoryRouter>
           <ListingDetailsApply listing={listing} />
         </MemoryRouter>
       )
+
+    const renderEligibilityRequirementsLink = (
+      listing: React.ComponentProps<typeof ListingDetailsApply>["listing"]
+    ) => {
+      renderHowToApply(listing)
       return screen.getByRole("link", { name: "eligibility requirements" })
     }
 
@@ -103,44 +108,25 @@ describe("ListingDetailsApply", () => {
       expect(link).toHaveAttribute("href", buildingSelectionCriteriaUrl)
     })
 
-    // Given a Habitat listing whose Building Selection Criteria URL is blank ("")
+    // Given a Habitat listing whose Building Selection Criteria URL is not set or malformed
     // When I view the listing's "How to apply" section
-    // Then "eligibility requirements" links to the current Habitat URL
-    it("links to the fallback URL when Building Selection Criteria URL is blank", () => {
-      const link = renderEligibilityRequirementsLink(openHabitatListingWith(""))
+    // Then "eligibility requirements" still looks like a link but goes nowhere (no href),
+    //   instead of sending applicants to another listing's Habitat page
+    it.each([
+      ["not set", undefined],
+      ["blank", ""],
+      ["not http(s)", "javascript:alert(1)"],
+      ["missing a scheme", "habitatgsf.org/criteria"],
+      ["containing a single quote", "https://example.org/a'b"],
+    ])("goes nowhere when the Building Selection Criteria URL is %s", (_case, url) => {
+      renderHowToApply(openHabitatListingWith(url))
 
-      expect(link).toHaveAttribute("href", "https://habitatgsf.org/amber-drive-sf/")
-    })
-
-    // Given a Habitat listing whose Building Selection Criteria URL is not http(s)
-    // When I view the listing's "How to apply" section
-    // Then "eligibility requirements" links to the current Habitat URL, never the unsafe value
-    it("links to the fallback URL when Building Selection Criteria URL is not http(s)", () => {
-      const link = renderEligibilityRequirementsLink(openHabitatListingWith("javascript:alert(1)"))
-
-      expect(link).toHaveAttribute("href", "https://habitatgsf.org/amber-drive-sf/")
-    })
-
-    // Given a Habitat listing whose Building Selection Criteria URL has no scheme ("habitatgsf.org/criteria")
-    // When I view the listing's "How to apply" section
-    // Then "eligibility requirements" links to the current Habitat URL
-    it("links to the fallback URL when Building Selection Criteria URL has no scheme", () => {
-      const link = renderEligibilityRequirementsLink(
-        openHabitatListingWith("habitatgsf.org/criteria")
-      )
-
-      expect(link).toHaveAttribute("href", "https://habitatgsf.org/amber-drive-sf/")
-    })
-
-    // Given a Habitat listing whose Building Selection Criteria URL contains a single quote
-    // When I view the listing's "How to apply" section
-    // Then "eligibility requirements" links to the current Habitat URL, not a truncated href
-    it("links to the fallback URL when Building Selection Criteria URL contains a single quote", () => {
-      const link = renderEligibilityRequirementsLink(
-        openHabitatListingWith("https://example.org/a'b")
-      )
-
-      expect(link).toHaveAttribute("href", "https://habitatgsf.org/amber-drive-sf/")
+      expect(
+        screen.queryByRole("link", { name: "eligibility requirements" })
+      ).not.toBeInTheDocument()
+      const deadEndLink = screen.getByText("eligibility requirements")
+      expect(deadEndLink.tagName).toBe("A")
+      expect(deadEndLink).not.toHaveAttribute("href")
     })
 
     // Given a non-Habitat sale listing with a Building Selection Criteria URL
