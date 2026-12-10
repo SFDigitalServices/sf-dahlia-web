@@ -17,6 +17,10 @@ export interface PhoneFormValues {
   secondPhoneType: string
 }
 
+interface PhoneFieldsetProps {
+  disabled?: boolean
+}
+
 export const handlePhoneServerErrors = (
   _error: ExpandedAccountAxiosError
 ): [keyof PhoneFormValues, ErrorOption] => {
@@ -50,7 +54,7 @@ const phoneValidation = (required: boolean) => (value: string) => {
   return true
 }
 
-const PhoneFieldset = () => {
+const PhoneFieldset = ({ disabled = false }: PhoneFieldsetProps) => {
   const {
     control,
     register,
@@ -71,7 +75,7 @@ const PhoneFieldset = () => {
   const renderPhoneField = (
     name: "phone" | "secondPhone",
     required: boolean,
-    disabled: boolean
+    fieldDisabled: boolean
   ) => (
     <div className={`field ${errors[name] ? "error" : ""}`}>
       {name === "secondPhone" && (
@@ -94,7 +98,7 @@ const PhoneFieldset = () => {
               aria-describedby={errors[name] ? `${name}-error` : undefined}
               aria-invalid={!!errors[name]}
               ref={ref}
-              disabled={disabled}
+              disabled={fieldDisabled}
               onBlur={onBlur}
               onChange={(event) => {
                 onChange(event.target.value)
@@ -119,13 +123,13 @@ const PhoneFieldset = () => {
       )}
       label={t("accountLayout.contact.phoneLabel")}
     >
-      {renderPhoneField("phone", !noPhone, noPhone)}
+      {renderPhoneField("phone", !noPhone, disabled || noPhone)}
       <Select
         name="phoneType"
         label={t("label.whatTypeOfNumber")}
         labelClassName={styles.fieldLabel}
         options={phoneTypeOptions}
-        disabled={noPhone}
+        disabled={disabled || noPhone}
         defaultValue={watch("phoneType")}
         error={!!errors.phoneType}
         errorMessage={
@@ -145,7 +149,7 @@ const PhoneFieldset = () => {
           register={register}
           label={t("label.applicantNoPhone")}
           className={styles.checkboxLabel}
-          disabled={hasSecondPhone}
+          disabled={disabled || hasSecondPhone}
           onChange={(e) => {
             if (e.target.checked) {
               setValue("phone", "")
@@ -160,7 +164,7 @@ const PhoneFieldset = () => {
           register={register}
           label={t("label.applicantAdditionalPhone")}
           className={styles.checkboxLabel}
-          disabled={noPhone}
+          disabled={disabled || noPhone}
           onChange={(e) => {
             if (!e.target.checked) {
               setValue("secondPhone", "")
@@ -172,12 +176,13 @@ const PhoneFieldset = () => {
       </span>
       {hasSecondPhone && (
         <div className={styles.secondPhoneFields}>
-          {renderPhoneField("secondPhone", true, false)}
+          {renderPhoneField("secondPhone", true, disabled)}
           <Select
             name="secondPhoneType"
             label={t("label.whatTypeOfNumber")}
             labelClassName={styles.fieldLabel}
             options={phoneTypeOptions}
+            disabled={disabled}
             defaultValue={watch("secondPhoneType")}
             error={!!errors.secondPhoneType}
             errorMessage={
