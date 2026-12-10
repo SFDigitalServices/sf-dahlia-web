@@ -6,7 +6,7 @@ import {
   renderMarkup,
   withoutLinkDestinations,
 } from "../util/languageUtil"
-import { isSafeHabitatLinkUrl } from "../util/listingUtil"
+import { habitatLinkHref } from "../util/listingUtil"
 
 export enum BeforeApplyingType {
   DIRECTORY,
@@ -20,10 +20,12 @@ export interface BeforeApplyingForSaleProps {
   beforeApplyingType: BeforeApplyingType
   buildingSelectionCriteriaUrl?: string
 }
-const habitatReadFullList = (buildingSelectionCriteriaUrl?: string) =>
-  isSafeHabitatLinkUrl(buildingSelectionCriteriaUrl)
-    ? t("saleDirectory.beforeApplying.readFullList", { url: buildingSelectionCriteriaUrl })
+const habitatReadFullList = (buildingSelectionCriteriaUrl?: string) => {
+  const href = habitatLinkHref(buildingSelectionCriteriaUrl)
+  return href
+    ? t("saleDirectory.beforeApplying.readFullList", { url: href })
     : withoutLinkDestinations(t("saleDirectory.beforeApplying.readFullList"))
+}
 
 export const BeforeApplyingForSale = ({
   beforeApplyingType,

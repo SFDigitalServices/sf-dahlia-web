@@ -46,6 +46,36 @@ describe("BeforeApplyingForSale", () => {
     )
   })
 
+  // Given a Habitat listing whose Building Selection Criteria URL is valid but not in normal form
+  // When I view the "Before applying" list in the Eligibility section
+  // Then "our full list of requirements" links to the normalized URL, so the raw text can't change
+  //   the markup or the destination
+  it.each([
+    ["has a trailing newline", "https://example.org/criteria\n", "https://example.org/criteria"],
+    ["contains a double quote and <", 'https://example.org/a"b<c', "https://example.org/a%22b%3Cc"],
+    ["contains a plain &", "https://example.org/x?a=1&b=2", "https://example.org/x?a=1&b=2"],
+    [
+      "contains a literal &amp;",
+      "https://example.org/x?a=1&amp;b=2",
+      "https://example.org/x?a=1&amp;b=2",
+    ],
+  ])(
+    "links the Habitat full list of requirements to the normalized URL when the Building Selection Criteria URL %s",
+    (_case, buildingSelectionCriteriaUrl, expectedHref) => {
+      render(
+        <BeforeApplyingForSale
+          beforeApplyingType={BeforeApplyingType.LISTING_DETAILS_HABITAT}
+          buildingSelectionCriteriaUrl={buildingSelectionCriteriaUrl}
+        />
+      )
+
+      expect(screen.getByRole("link", { name: "our full list of requirements" })).toHaveAttribute(
+        "href",
+        expectedHref
+      )
+    }
+  )
+
   // Given a Habitat listing whose Building Selection Criteria URL is not set or malformed
   // When I view the "Before applying" list in the Eligibility section
   // Then "our full list of requirements" still looks like a link but goes nowhere (no href),
