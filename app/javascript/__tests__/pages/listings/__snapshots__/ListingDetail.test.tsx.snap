@@ -579,18 +579,9 @@ exports[`Listing Detail renders a habitat listing 1`] = `
                         <h3
                           class="text-heading-md pb-3"
                         >
-                          Make an appointment
+                          Get more information
                         </h3>
                         <div>
-                          <p
-                            class="text-sm pb-3"
-                          >
-                            Call, email, or text to request a tour.
-                          </p>
-                          <p />
-                          <p
-                            class="text-gray-700 text-sm"
-                          />
                           <div
                             class="pt-2"
                           >
@@ -2157,18 +2148,9 @@ exports[`Listing Detail renders a habitat listing 1`] = `
                         <h3
                           class="text-heading-md pb-3"
                         >
-                          Make an appointment
+                          Get more information
                         </h3>
                         <div>
-                          <p
-                            class="text-sm pb-3"
-                          >
-                            Call, email, or text to request a tour.
-                          </p>
-                          <p />
-                          <p
-                            class="text-gray-700 text-sm"
-                          />
                           <div
                             class="pt-2"
                           >
@@ -2241,18 +2223,9 @@ exports[`Listing Detail renders a habitat listing 1`] = `
                       <h3
                         class="text-heading-md pb-3"
                       >
-                        Make an appointment
+                        Get more information
                       </h3>
                       <div>
-                        <p
-                          class="text-sm pb-3"
-                        >
-                          Call, email, or text to request a tour.
-                        </p>
-                        <p />
-                        <p
-                          class="text-gray-700 text-sm"
-                        />
                         <div
                           class="pt-2"
                         >
@@ -2364,18 +2337,9 @@ exports[`Listing Detail renders a habitat listing 1`] = `
                       <h3
                         class="text-heading-md pb-3"
                       >
-                        Make an appointment
+                        Get more information
                       </h3>
                       <div>
-                        <p
-                          class="text-sm pb-3"
-                        >
-                          Call, email, or text to request a tour.
-                        </p>
-                        <p />
-                        <p
-                          class="text-gray-700 text-sm"
-                        />
                         <div
                           class="pt-2"
                         >
@@ -4173,18 +4137,9 @@ exports[`Listing Detail renders a habitat listing 1`] = `
                       <h3
                         class="text-heading-md pb-3"
                       >
-                        Make an appointment
+                        Get more information
                       </h3>
                       <div>
-                        <p
-                          class="text-sm pb-3"
-                        >
-                          Call, email, or text to request a tour.
-                        </p>
-                        <p />
-                        <p
-                          class="text-gray-700 text-sm"
-                        />
                         <div
                           class="pt-2"
                         >

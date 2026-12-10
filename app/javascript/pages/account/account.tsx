@@ -24,7 +24,6 @@ import { ConfigContext } from "../../lib/ConfigContext"
 
 import ContactCard from "./components/ContactCard"
 import Toast from "./components/Toast"
-import { MyAccount } from "./my-account"
 import styles from "./account.module.scss"
 
 const overviewSections = [
@@ -170,10 +169,6 @@ const HousingCounselorSignedInToast = () => {
   )
 }
 
-interface AccountProps {
-  assetPaths: unknown
-}
-
 const DeviseAccount = () => {
   const { signOut, profile } = useContext(UserContext)
 
@@ -213,20 +208,8 @@ const ClerkAccount = () => {
   )
 }
 
-const Account = ({ assetPaths }: AccountProps) => {
-  const { unleashFlag: accountLayoutEnabled } = useFeatureFlag(UNLEASH_FLAG.ACCOUNTS_LAYOUT, false)
+const Account = () => {
   const { unleashFlag: clerkEnabled, flagsReady } = useFeatureFlag(UNLEASH_FLAG.CLERK_AUTH, false)
-
-  if (!accountLayoutEnabled) {
-    return (
-      <>
-        <AccountReadyToast />
-        <HousingCounselorNoAccessToast />
-        <HousingCounselorSignedInToast />
-        <MyAccount assetPaths={assetPaths} />
-      </>
-    )
-  }
 
   if (!flagsReady) {
     return null
