@@ -868,16 +868,26 @@ export const filterAvailableUnits = (units: RailsUnit[]): RailsUnit[] => {
   return units.filter((unit) => unit.Status === "Available")
 }
 
-const isHttpUrl = (urlString: string) => {
+const normalizedHttpUrl = (urlString: string) => {
   try {
     const url = new URL(urlString)
-    return url.protocol === "http:" || url.protocol === "https:"
+    return url.protocol === "http:" || url.protocol === "https:" ? url.href : undefined
   } catch {
-    return false
+    return undefined
   }
 }
+
+const isHttpUrl = (urlString: string) => !!normalizedHttpUrl(urlString)
 
 // The translations interpolate the URL into a single-quoted href, so a quote
 // could end the attribute early.
 export const isSafeHabitatLinkUrl = (urlString?: string) =>
   !!urlString && isHttpUrl(urlString) && !urlString.includes("'")
+
+// The normalized form drops stray whitespace and percent-encodes " < >, but keeps ' in the
+// path, so a quote is still rejected.
+export const habitatLinkHref = (urlString?: string) => {
+  if (!urlString) return undefined
+  const href = normalizedHttpUrl(urlString)
+  return href && !href.includes("'") ? href : undefined
+}

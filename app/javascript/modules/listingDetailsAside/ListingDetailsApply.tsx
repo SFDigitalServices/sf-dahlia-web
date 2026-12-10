@@ -20,7 +20,7 @@ import {
   isOpen,
   isRental,
   paperApplicationURLs,
-  isSafeHabitatLinkUrl,
+  habitatLinkHref,
 } from "../../util/listingUtil"
 import { getSfGovUrl, renderInlineMarkup, withoutLinkDestinations } from "../../util/languageUtil"
 import "./ListingDetailsApply.scss"
@@ -137,10 +137,12 @@ const ApplyOnlineButton = ({ listingId }: { listingId: string }) => {
   return <ApplyButton href={applyLink} />
 }
 
-const habitatFulfillEligibilityRequirements = (buildingSelectionCriteriaUrl?: string) =>
-  isSafeHabitatLinkUrl(buildingSelectionCriteriaUrl)
-    ? t("listings.apply.fulfillEligibilityRequirements", { url: buildingSelectionCriteriaUrl })
+const habitatFulfillEligibilityRequirements = (buildingSelectionCriteriaUrl?: string) => {
+  const href = habitatLinkHref(buildingSelectionCriteriaUrl)
+  return href
+    ? t("listings.apply.fulfillEligibilityRequirements", { url: href })
     : withoutLinkDestinations(t("listings.apply.fulfillEligibilityRequirements"))
+}
 
 const StandardHowToApply = ({
   listingId,
