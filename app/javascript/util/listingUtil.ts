@@ -877,15 +877,9 @@ const normalizedHttpUrl = (urlString: string) => {
   }
 }
 
-const isHttpUrl = (urlString: string) => !!normalizedHttpUrl(urlString)
-
-// The translations interpolate the URL into a single-quoted href, so a quote
-// could end the attribute early.
-export const isSafeHabitatLinkUrl = (urlString?: string) =>
-  !!urlString && isHttpUrl(urlString) && !urlString.includes("'")
-
-// The normalized form drops stray whitespace and percent-encodes " < >, but keeps ' in the
-// path, so a quote is still rejected.
+// The translations interpolate the URL into a single-quoted href. The normalized form drops
+// stray whitespace and percent-encodes " < >, but keeps ' in the path, which could end the
+// attribute early, so a quote is still rejected.
 export const habitatLinkHref = (urlString?: string) => {
   if (!urlString) return undefined
   const href = normalizedHttpUrl(urlString)
