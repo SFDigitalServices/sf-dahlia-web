@@ -47,7 +47,7 @@ const ShareAccess = ({
   return (
     <LoadingState loading={!agencies}>
       <div>
-        <p className="field-note">
+        <p className={styles.hcDescription}>
           {renderInlineMarkup(
             t("accountSettings.housingCounselor.description", {
               url: getHousingCounselorsPath(),
@@ -77,6 +77,7 @@ const ShareAccess = ({
             required: "housingCounselingAgencyId:missing",
           }}
           controlClassName="control"
+          labelClassName={styles.hcFieldLabel}
         />
         <div className={styles.hcPermissions}>
           <p className="share-access">{t("accountSettings.housingCounselor.p1")}</p>
@@ -103,6 +104,7 @@ const ShareAccess = ({
           validation={{
             required: "housingCounselorAgree:required",
           }}
+          labelClassName={styles.hcCheckboxLabel}
         />
       </div>
     </LoadingState>
@@ -138,7 +140,7 @@ const RevokeAccess = ({
   }
 
   return (
-    <div className="field-note">
+    <div>
       <p className={styles.hcSharedWith}>
         {t("accountSettings.housingCounselor.sharedWith", {
           agencyName: agency.shortName ? `${agency.name} (${agency.shortName})` : agency.name,
@@ -154,11 +156,14 @@ const RevokeAccess = ({
         <li>{t("accountSettings.housingCounselor.p3")}</li>
         <li>{t("accountSettings.housingCounselor.p4")}</li>
       </ul>
-      {lastModified &&
-        t("accountSettings.housingCounselor.sharedOn", {
-          sharedDate: localizedFormat(lastModified, "LL"),
-          sharedTime: formatTimeOfDay(lastModified),
-        })}
+      {lastModified && (
+        <p className={styles.hcSharedOn}>
+          {t("accountSettings.housingCounselor.sharedOn", {
+            sharedDate: localizedFormat(lastModified, "LL"),
+            sharedTime: formatTimeOfDay(lastModified),
+          })}
+        </p>
+      )}
     </div>
   )
 }

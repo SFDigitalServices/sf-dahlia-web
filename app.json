@@ -1,7 +1,7 @@
 {
   "name":"sf-dahlia-web",
   "description":"",
-  "stack": "heroku-22",
+  "stack": "heroku-26",
   "scripts":{
     "postdeploy": "rake db:setup && rake db:migrate && rake listing_images:process_images"
   },

@@ -47,7 +47,7 @@ export const BeforeApplyingForSale = ({
     listItems = [
       {
         content: renderMarkup(
-          `${t("listingsForSale.beforeApplyingHabitat.step1", {
+          `${t("listingsForSale.beforeApplyingHabitat.step1.v2", {
             url: "https://habitatgsf.org/amber-drive-sf/",
           })}`
         ),
@@ -55,7 +55,7 @@ export const BeforeApplyingForSale = ({
       { content: t("listingsForSale.beforeApplyingHabitat.step2") },
       {
         content: renderMarkup(
-          `${t("listingsForSale.beforeApplyingHabitat.step3", {
+          `${t("listingsForSale.beforeApplyingHabitat.step3.v2", {
             url: encodeURI(
               "https://www.sf.gov/sites/default/files/2024-08/Inclusionary Affordable Housing Monitoring and Procedures Manual Final 7.25.24.pdf"
             ),
