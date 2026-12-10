@@ -1,4 +1,4 @@
-HABITAT_INFORMATION_SESSION_FALLBACK_URL = 'https://habitatgsf.org/amber-drive-info/'
+HABITAT_INFORMATION_SESSION_KEY = 'a2_community_screening.habitat.you_or_anyone_desc'
 
 isHttpUrl = (url) ->
   try
@@ -11,9 +11,16 @@ isHttpUrl = (url) ->
 isSafeHabitatLinkUrl = (url) ->
   isHttpUrl(url) and url.indexOf("'") == -1
 
-habitatInformationSessionUrl = (listing) ->
+# Leaves a placeholder <a> that keeps link styling but goes nowhere.
+withoutLinkDestinations = (translatedString) ->
+  translatedString.replace(/ href='[^']*'/g, '')
+
+habitatInformationSessionDescription = ($translate, listing) ->
   url = listing.Building_Selection_Criteria
-  if isSafeHabitatLinkUrl(url) then url else HABITAT_INFORMATION_SESSION_FALLBACK_URL
+  if isSafeHabitatLinkUrl(url)
+    $translate.instant(HABITAT_INFORMATION_SESSION_KEY, { url: url })
+  else
+    withoutLinkDestinations($translate.instant(HABITAT_INFORMATION_SESSION_KEY))
 
 angular.module('dahlia.directives')
 .directive 'communityScreeningHeader', ['$translate', ($translate) ->
@@ -55,7 +62,7 @@ angular.module('dahlia.directives')
         scope.communityEligibilityErrorMsg.push($translate.instant('error.accessible_only_anyone'))
       when 'Habitat for Humanity'
         scope.title = $translate.instant('a2_community_screening.habitat.you_or_anyone')
-        scope.description = $translate.instant('a2_community_screening.habitat.you_or_anyone_desc', {url: habitatInformationSessionUrl(listing)})
+        scope.description = habitatInformationSessionDescription($translate, listing)
         scope.labels.communityScreeningYes = $translate.instant('a2_community_screening.habitat.yes_i_attended')
         scope.communityEligibilityErrorMsg.push($translate.instant('error.habitat'))
 
