@@ -11,7 +11,7 @@ exports[`ListingDetailsHabitat displays habitat info when habitat listing 1`] = 
       Payments
     </h4>
     <p>
-      Your monthly housing payment will be 30% of your gross monthly income. The housing payment includes your mortgage, property tax, insurance, HOA fee, and utilities.
+      Your monthly housing payment will be 30% of your gross monthly income. The housing payment includes your mortgage, property tax, insurance, HOA fee, and prorated utilities.
     </p>
     <h4
       class="text__underline-weighted mt-8"
@@ -19,12 +19,22 @@ exports[`ListingDetailsHabitat displays habitat info when habitat listing 1`] = 
       Sweat Equity
     </h4>
     <p>
-      You do not need to pay a down payment. You do need to complete 250 hours of sweat equity. Sweat equity is volunteer hours that you and your friends and family do.
+      You do not need to pay a down payment.
     </p>
     <p
       class="mt-4"
     >
-      If you are concerned about your ability to complete 250 hours of sweat equity, reach out to Habitat for Humanity Greater San Francisco to ask how they can help.
+      You must complete a total of 250 volunteer hours. These hours may be completed with support from family and friends. This is called sweat equity.
+    </p>
+    <p
+      class="mt-4"
+    >
+      Each person on the mortgage loan must personally complete at least 75 of these hours. First-time homebuyer education, homeowner support calls, and on-site construction work can all count towards your sweat equity hours.
+    </p>
+    <p
+      class="mt-4"
+    >
+      If you are concerned about your ability to complete the 250 hours, reach out to Habitat for Humanity Greater San Francisco to ask how they can help.
     </p>
     <h4
       class="text__underline-weighted mt-8"
@@ -37,7 +47,7 @@ exports[`ListingDetailsHabitat displays habitat info when habitat listing 1`] = 
       >
         These units are offered by 
         <a
-          href="https://habitatgsf.org/amber-drive-sf/"
+          href="https://habitatgsf.org"
           target="_blank"
         >
           Habitat for Humanity Greater San Francisco
@@ -52,14 +62,13 @@ exports[`ListingDetailsHabitat displays habitat info when habitat listing 1`] = 
         <p
           class="primary-lighter-markup-link"
         >
-          You must go to a 
+          You must 
           <a
-            href="https://habitatgsf.org/amber-drive-sf/"
-            target="_blank"
+            href="#information-sessions"
           >
-            Habitat for Humanity information session
+            go to an information session
           </a>
-          .
+           with Habitat for Humanity Greater San Francisco.
         </p>
       </li>
       <li>
@@ -69,22 +78,22 @@ exports[`ListingDetailsHabitat displays habitat info when habitat listing 1`] = 
         MOHCD will run the lottery and post results here on DAHLIA.
       </li>
       <li>
-        In lottery rank order, Habitat for Humanity Greater San Francisco will do a credit and background check.
+        In lottery rank order, Habitat for Humanity Greater San Francisco will review your application to determine if you can be pre-approved for a first mortgage loan.
       </li>
       <li>
-        MOHCD will check to see if you qualify for the listing. If you qualify, MOHCD will issue you a conditional approval.
+        Once you are pre-approved for a first mortgage loan, MOHCD will check to see if you qualify for the listing. If you qualify, MOHCD will issue you a conditional approval.
       </li>
       <li>
         You must complete 250 hours of sweat equity.
       </li>
       <li>
-        Habitat Greater San Francisco will work with you to approve your first mortgage loan.
+        Habitat for Humanity Greater San Francisco will work with you to get approval for your first mortgage loan.
       </li>
       <li>
         MOHCD will work with you to issue a final approval.
       </li>
       <li>
-        MOHCD and Habitat Greater San Francisco will deliver closing documents to escrow.
+        MOHCD and Habitat for Humanity Greater San Francisco will deliver closing documents to escrow.
       </li>
       <li>
         You can move into your new home!
@@ -95,44 +104,10 @@ exports[`ListingDetailsHabitat displays habitat info when habitat listing 1`] = 
     >
       Income Range
     </h4>
-    <p>
-      To be eligible for a Habitat for Humanity Greater San Francisco home in this listing, your household income needs to be between 76% and 100% Area Median Income (AMI) as listed below.
-    </p>
     <p
-      class="mt-4"
+      class="mb-4"
     >
-      For income calculations, household size includes everyone (all ages) living in the unit.
-    </p>
-    <div
-      class="mt-4"
-    >
-      <p
-        class="primary-lighter-markup-link"
-      >
-        People in your household may need 
-        <a
-          href="https://sf.gov/information/special-calculations-household-income"
-          target="_blank"
-        >
-          special income calculations
-        </a>
-         if they:
-      </p>
-    </div>
-    <ul
-      class="list-disc ml-6"
-    >
-      <li>
-        Are full-time students (but not the primary applicant).
-      </li>
-      <li>
-        Receive non-taxable income (non-taxable income might include SSI, SSDI, child support payments, and worker’s compensation benefits).
-      </li>
-    </ul>
-    <p
-      class="mt-4"
-    >
-      Your income must be in this range:
+      To qualify, your income must be in this range:
     </p>
   </div>
 </DocumentFragment>

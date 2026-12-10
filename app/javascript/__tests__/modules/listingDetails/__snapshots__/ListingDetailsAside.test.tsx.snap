@@ -123,6 +123,7 @@ exports[`ListingDetailsAside renders ListingDetailsAside component fcfs 1`] = `
           </article>
           <div
             class="border-b border-gray-400 md:border-b-0"
+            id="information-sessions"
           >
             <section
               class="aside-block"
@@ -867,6 +868,7 @@ exports[`ListingDetailsAside renders ListingDetailsAside component sales 1`] = `
           </div>
           <div
             class="border-b border-gray-400 md:border-b-0"
+            id="information-sessions"
           >
             <section
               class="aside-block"

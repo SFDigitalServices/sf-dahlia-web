@@ -8257,13 +8257,7 @@ exports[`ListingDetailsEligibility displays listing details eligibility section 
             <p
               class="primary-lighter-markup-link"
             >
-              Go to a 
-              <a
-                href="https://habitatgsf.org/amber-drive-sf/"
-                target="_blank"
-              >
-                Habitat for Humanity information session
-              </a>
+              Go to an information session with Habitat for Humanity Greater San Francisco
             </p>
           </li>
           <li
@@ -8277,13 +8271,7 @@ exports[`ListingDetailsEligibility displays listing details eligibility section 
             <p
               class="primary-lighter-markup-link"
             >
-              Meet the 
-              <a
-                href="https://www.sf.gov/sites/default/files/2024-08/Inclusionary%20Affordable%20Housing%20Monitoring%20and%20Procedures%20Manual%20Final%207.25.24.pdf"
-                target="_blank"
-              >
-                income requirements
-              </a>
+              Meet the income requirements above
             </p>
           </li>
         </ol>
