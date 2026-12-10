@@ -9,7 +9,7 @@ import {
   mockWindowLocation,
   restoreWindowLocation,
 } from "../../__util__/renderUtils"
-import { setupUserContext } from "../../__util__/accountUtils"
+import { mockProfileStub, setupUserContext } from "../../__util__/accountUtils"
 import { useFeatureFlag } from "../../../hooks/useFeatureFlag"
 
 jest.mock("@clerk/react", () => {
@@ -189,5 +189,17 @@ describe("<ChangePassword />", () => {
     await waitFor(() => {
       expect(mockNavigate).toHaveBeenCalledWith("/account/settings", { replace: true })
     })
+  })
+
+  it("redirects a counselor acting for an applicant to settings without showing the form", async () => {
+    cleanup()
+    mockNavigate.mockClear()
+    setupUserContext({ loggedIn: true, mockProfile: { ...mockProfileStub, isDelegated: true } })
+    await renderAndLoadAsync(<ChangePassword assetPaths={{}} />)
+
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith("/account/settings", { replace: true })
+    })
+    expect(screen.queryByLabelText(/current password/i)).toBeNull()
   })
 })

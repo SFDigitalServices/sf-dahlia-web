@@ -1072,11 +1072,25 @@ describe("<SettingsPage />", () => {
       )
     })
 
-    it("shows the usual email section to a counselor acting for an applicant", async () => {
+    it("shows the applicant's email but disables changing it for a counselor acting for an applicant", async () => {
       await renderSettings({ isDelegated: true })
 
-      expectUsualEmailSection()
+      expect(screen.getByText(mockProfileStub.email)).toBeInTheDocument()
+      expect(screen.queryByText("test@example.com")).not.toBeInTheDocument()
+      expect(screen.getByRole("button", { name: /change email/i })).toBeDisabled()
       expect(statusRequested()).toBe(false)
+    })
+
+    it("disables changing the password for a counselor acting for an applicant", async () => {
+      await renderSettings({ isDelegated: true })
+
+      expect(screen.getByRole("button", { name: /change password/i })).toBeDisabled()
+    })
+
+    it("lets a counselor signed in as themselves change their password", async () => {
+      await renderSettings()
+
+      expect(screen.getByRole("button", { name: /change password/i })).toBeEnabled()
     })
 
     it("shows the usual email section to someone who is not a counselor", async () => {
