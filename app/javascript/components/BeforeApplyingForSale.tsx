@@ -1,7 +1,12 @@
 import React from "react"
 import { Heading, ListSection, t } from "@bloom-housing/ui-components"
-import { getSfGovUrl, renderInlineMarkup, renderMarkup } from "../util/languageUtil"
-import { habitatEligibilityRequirementsUrl } from "../util/listingUtil"
+import {
+  getSfGovUrl,
+  renderInlineMarkup,
+  renderMarkup,
+  withoutLinkDestinations,
+} from "../util/languageUtil"
+import { isSafeHabitatLinkUrl } from "../util/listingUtil"
 
 export enum BeforeApplyingType {
   DIRECTORY,
@@ -15,6 +20,11 @@ export interface BeforeApplyingForSaleProps {
   beforeApplyingType: BeforeApplyingType
   buildingSelectionCriteriaUrl?: string
 }
+const habitatReadFullList = (buildingSelectionCriteriaUrl?: string) =>
+  isSafeHabitatLinkUrl(buildingSelectionCriteriaUrl)
+    ? t("saleDirectory.beforeApplying.readFullList", { url: buildingSelectionCriteriaUrl })
+    : withoutLinkDestinations(t("saleDirectory.beforeApplying.readFullList"))
+
 export const BeforeApplyingForSale = ({
   beforeApplyingType,
   buildingSelectionCriteriaUrl,
@@ -32,11 +42,7 @@ export const BeforeApplyingForSale = ({
 
   // different requirements + list items for habitat vs other sales
   if (beforeApplyingType === BeforeApplyingType.LISTING_DETAILS_HABITAT) {
-    requirements = renderMarkup(
-      `${t("saleDirectory.beforeApplying.readFullList", {
-        url: habitatEligibilityRequirementsUrl(buildingSelectionCriteriaUrl),
-      })}`
-    )
+    requirements = renderMarkup(habitatReadFullList(buildingSelectionCriteriaUrl))
 
     listItems = [
       {

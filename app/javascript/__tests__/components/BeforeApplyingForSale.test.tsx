@@ -45,4 +45,33 @@ describe("BeforeApplyingForSale", () => {
       buildingSelectionCriteriaUrl
     )
   })
+
+  // Given a Habitat listing whose Building Selection Criteria URL is not set or malformed
+  // When I view the "Before applying" list in the Eligibility section
+  // Then "our full list of requirements" still looks like a link but goes nowhere (no href),
+  //   instead of sending applicants to another listing's Habitat page
+  it.each([
+    ["not set", undefined],
+    ["blank", ""],
+    ["not http(s)", "javascript:alert(1)"],
+    ["missing a scheme", "habitatgsf.org/criteria"],
+    ["containing a single quote", "https://example.org/a'b"],
+  ])(
+    "the Habitat full list of requirements goes nowhere when the Building Selection Criteria URL is %s",
+    (_case, url) => {
+      render(
+        <BeforeApplyingForSale
+          beforeApplyingType={BeforeApplyingType.LISTING_DETAILS_HABITAT}
+          buildingSelectionCriteriaUrl={url}
+        />
+      )
+
+      expect(
+        screen.queryByRole("link", { name: "our full list of requirements" })
+      ).not.toBeInTheDocument()
+      const deadEndLink = screen.getByText("our full list of requirements")
+      expect(deadEndLink.tagName).toBe("A")
+      expect(deadEndLink).not.toHaveAttribute("href")
+    }
+  )
 })
