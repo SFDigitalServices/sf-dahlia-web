@@ -1,5 +1,5 @@
 import React from "react"
-import { ListingDetailItem, SidebarBlock, t } from "@bloom-housing/ui-components"
+import { Desktop, ListingDetailItem, SidebarBlock, t } from "@bloom-housing/ui-components"
 import { RailsListing } from "../listings/SharedHelpers"
 import { ListingDetailsInfoSession } from "./ListingDetailsInfoSession"
 import { ListingDetailsProcess } from "./ListingDetailsProcess"
@@ -63,7 +63,11 @@ export const ListingDetailsAside = ({ listing, imageSrc }: ListingDetailsSidebar
             {/* ListingDetailsWaitlist gets rendered in a different order due to info architecture
           importance in different states */}
             {!isApplicationOpen && <ListingDetailsWaitlist listing={listing} />}
-            {isApplicationOpen && <ListingDetailsInfoSession listing={listing} />}
+            {isApplicationOpen && (
+              <Desktop>
+                <ListingDetailsInfoSession listing={listing} />
+              </Desktop>
+            )}
             {
               // For sales listings, open house information appears in the See the Unit component
               // Rental listings do not have the See the Unit component

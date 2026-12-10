@@ -50,7 +50,6 @@ import { withAuthentication } from "../../authentication/withAuthentication"
 import { useFeatureFlag } from "../../hooks/useFeatureFlag"
 import { useOwnEmailLockedForHousingCounselor } from "../../hooks/useOwnEmailLockedForHousingCounselor"
 import { AUTH_FLOW, UNLEASH_FLAG } from "../../modules/constants"
-import { AccountSettingsPage as MyAccountSettingsPage } from "./account-settings"
 import settingsStyles from "./settings.module.scss"
 import { useLocation, useNavigate } from "react-router"
 import { CommonMessageVariant } from "@bloom-housing/ui-seeds/src/blocks/shared/CommonMessage"
@@ -794,17 +793,7 @@ const AccountSettingsPage = () => {
   return <AccountSettings profile={profile} />
 }
 
-interface SettingsProps {
-  assetPaths: unknown
-}
-
-const Settings = (_props: SettingsProps) => {
-  const { unleashFlag: accountLayoutEnabled } = useFeatureFlag(UNLEASH_FLAG.ACCOUNTS_LAYOUT, false)
-
-  if (!accountLayoutEnabled) {
-    return <MyAccountSettingsPage />
-  }
-
+const Settings = () => {
   return (
     <Layout>
       <AccountLayout>
@@ -813,7 +802,6 @@ const Settings = (_props: SettingsProps) => {
     </Layout>
   )
 }
-
 export default withAppSetup(
   withAuthentication(Settings, {
     redirectType: RedirectType.Settings,
