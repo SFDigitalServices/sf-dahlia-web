@@ -19,7 +19,7 @@ habitatLinkHref = (url) ->
 
 # Leaves a placeholder <a> that keeps link styling but goes nowhere.
 withoutLinkDestinations = (translatedString) ->
-  translatedString.replace(/ href='[^']*'/g, '')
+  translatedString.replace(/\s+href\s*=\s*(["'])[^"']*\1/g, '')
 
 habitatInformationSessionDescription = ($translate, listing) ->
   href = habitatLinkHref(listing.Building_Selection_Criteria)

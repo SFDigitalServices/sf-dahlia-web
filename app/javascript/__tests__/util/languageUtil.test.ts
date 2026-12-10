@@ -8,6 +8,7 @@ import {
   localizedMonthAndDay,
   getCustomListingType,
   getSfGovUrl,
+  withoutLinkDestinations,
 } from "../../util/languageUtil"
 import { mockWindowLocation, restoreWindowLocation } from "../__util__/renderUtils"
 
@@ -257,6 +258,27 @@ describe("languageUtil", () => {
       expect(getSfGovUrl(enLink, "es")).toBe(enLink)
       expect(getSfGovUrl(enLink, "zh")).toBe(enLink)
       expect(getSfGovUrl(enLink, "tl")).toBe(enLink)
+    })
+  })
+
+  describe("withoutLinkDestinations", () => {
+    // Given a translated link written with any common quoting or spacing around its href
+    // When the link has no destination to point at
+    // Then the href is removed and the rest of the tag is kept, so the link goes nowhere
+    it.each([
+      ["single-quoted", "Read <a href='%{url}' target='_blank'>the list</a>."],
+      ["double-quoted", "Read <a href=\"%{url}\" target='_blank'>the list</a>."],
+      ["spaced around =", "Read <a href = '%{url}' target='_blank'>the list</a>."],
+    ])("removes a %s href", (_case, translatedString) => {
+      expect(withoutLinkDestinations(translatedString)).toBe(
+        "Read <a target='_blank'>the list</a>."
+      )
+    })
+
+    it("leaves text that has no href unchanged", () => {
+      const translatedString = "Read <a target='_blank'>the list</a>."
+
+      expect(withoutLinkDestinations(translatedString)).toBe(translatedString)
     })
   })
 })
