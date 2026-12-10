@@ -61,7 +61,8 @@ describe("ListingDetailsApply", () => {
   })
 
   it(
-    "displays habitat link for eligibility requirements when listing is habitat and is" + " open",
+    "displays a dead-end eligibility requirements link when an open Habitat listing has no" +
+      " Building Selection Criteria URL",
     () => {
       const openHabitatListing = {
         ...habitatListing,
