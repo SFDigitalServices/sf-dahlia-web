@@ -1,24 +1,30 @@
 HABITAT_INFORMATION_SESSION_KEY = 'a2_community_screening.habitat.you_or_anyone_desc'
 
-isHttpUrl = (url) ->
+normalizedHttpUrl = (url) ->
   try
-    new URL(url).protocol in ['http:', 'https:']
+    parsed = new URL(url)
+    if parsed.protocol in ['http:', 'https:'] then parsed.href else null
   catch error
-    false
+    null
 
-# The translation interpolates the URL into a single-quoted href, so a quote
-# could end the attribute early.
-isSafeHabitatLinkUrl = (url) ->
-  isHttpUrl(url) and url.indexOf("'") == -1
+# The translation interpolates the URL into a single-quoted href that ng-bind-html parses as
+# HTML. The normalized form drops stray whitespace and percent-encodes " < >, but keeps ' in the
+# path, which could end the attribute early, so a quote is still rejected. & is escaped so the
+# HTML parse can't decode entity-like text into a different URL.
+habitatLinkHref = (url) ->
+  return null unless url
+  href = normalizedHttpUrl(url)
+  return null unless href and href.indexOf("'") == -1
+  href.replace(/&/g, '&amp;')
 
 # Leaves a placeholder <a> that keeps link styling but goes nowhere.
 withoutLinkDestinations = (translatedString) ->
   translatedString.replace(/ href='[^']*'/g, '')
 
 habitatInformationSessionDescription = ($translate, listing) ->
-  url = listing.Building_Selection_Criteria
-  if isSafeHabitatLinkUrl(url)
-    $translate.instant(HABITAT_INFORMATION_SESSION_KEY, { url: url })
+  href = habitatLinkHref(listing.Building_Selection_Criteria)
+  if href
+    $translate.instant(HABITAT_INFORMATION_SESSION_KEY, { url: href })
   else
     withoutLinkDestinations($translate.instant(HABITAT_INFORMATION_SESSION_KEY))
 
