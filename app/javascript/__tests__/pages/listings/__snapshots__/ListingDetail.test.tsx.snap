@@ -1458,7 +1458,6 @@ exports[`Listing Detail renders a habitat listing 1`] = `
                           >
                             Read 
                             <a
-                              href="https://habitatgsf.org/amber-drive-sf/"
                               target="_blank"
                             >
                               our full list of requirements
@@ -1681,7 +1680,6 @@ exports[`Listing Detail renders a habitat listing 1`] = `
                         >
                           Read 
                           <a
-                            href="https://habitatgsf.org/amber-drive-sf/"
                             target="_blank"
                           >
                             our full list of requirements
@@ -1943,7 +1941,6 @@ exports[`Listing Detail renders a habitat listing 1`] = `
                         >
                           Read 
                           <a
-                            href="https://habitatgsf.org/amber-drive-sf/"
                             target="_blank"
                           >
                             our full list of requirements
@@ -4033,7 +4030,6 @@ exports[`Listing Detail renders a habitat listing 1`] = `
                         >
                           Read 
                           <a
-                            href="https://habitatgsf.org/amber-drive-sf/"
                             target="_blank"
                           >
                             our full list of requirements
