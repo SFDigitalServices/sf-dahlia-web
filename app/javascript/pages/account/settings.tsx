@@ -126,7 +126,7 @@ export const UpdateForm = ({
     <FormSection fullWidthDivider={fullWidthDivider}>
       <Form data-testid="update-form" onSubmit={onSubmit}>
         {children}
-        <FormSubmitButton loading={loading} label={submitLabel} disabled={disabled} />{" "}
+        <FormSubmitButton loading={loading} label={submitLabel} disabled={disabled} />
       </Form>
     </FormSection>
   )
