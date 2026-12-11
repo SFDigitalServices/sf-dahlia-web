@@ -37,6 +37,20 @@ describe Force::ShortFormService do
     end
   end
 
+  describe '.delete' do
+    it 'includes the deleting user contact id in the Salesforce request' do
+      request = instance_double(Force::Request)
+      allow(Force::Request).to receive(:new).and_return(request)
+      expect(request).to receive(:delete)
+        .with('/shortForm/delete/app123?contactId=contact123')
+        .and_return(success: true)
+
+      result = Force::ShortFormService.delete('app123', 'contact123')
+
+      expect(result).to eq(success: true)
+    end
+  end
+
   describe '.attach_file' do
     it 'should call an api_post with correct body' do
       allow_any_instance_of(Force::Request).to receive(:post_with_headers)

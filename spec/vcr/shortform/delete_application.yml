@@ -315,7 +315,7 @@ http_interactions:
   recorded_at: Fri, 08 Mar 2024 21:46:54 GMT
 - request:
     method: delete
-    uri: "<<SALESFORCE_INSTANCE_URL>>/services/apexrest/shortForm/delete/a0o8H000002E8PpQAK"
+    uri: "<<SALESFORCE_INSTANCE_URL>>/services/apexrest/shortForm/delete/a0o8H000002E8PpQAK?contactId=0030P000020bdxYQAQ"
     body:
       encoding: US-ASCII
       string: ''
@@ -413,7 +413,7 @@ http_interactions:
   recorded_at: Fri, 08 Mar 2024 21:46:55 GMT
 - request:
     method: delete
-    uri: "<<SALESFORCE_INSTANCE_URL>>/services/apexrest/shortForm/delete/a0o8H000002E8PpQAK"
+    uri: "<<SALESFORCE_INSTANCE_URL>>/services/apexrest/shortForm/delete/a0o8H000002E8PpQAK?contactId=0030P000020bdxYQAQ"
     body:
       encoding: US-ASCII
       string: ''
