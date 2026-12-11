@@ -213,6 +213,21 @@ describe Api::V1::ShortFormController, type: :controller do
             .with(hash_including(submittedById: 'contact_abc123'), anything)
         end
 
+        it 'records the applicant when deleting a duplicate draft' do
+          allow(controller).to receive(:clerk).and_return(signed_in_applicant_clerk)
+          allow(ClerkService).to receive(:salesforce_contact_id)
+            .and_return('contact_abc123')
+          allow(Force::ShortFormService).to receive(:get_for_user).and_return(
+            [{ 'id' => 'draft123', 'listingID' => '12345', 'status' => 'Draft' }],
+          )
+          allow(Force::ShortFormService).to receive(:delete)
+
+          post :submit_application
+
+          expect(Force::ShortFormService).to have_received(:delete)
+            .with('draft123', 'contact_abc123')
+        end
+
         # Given a guest (not signed in) and the HC flag on
         # When the guest submits an application
         # Then no submittedBy fields are sent
@@ -466,6 +481,24 @@ describe Api::V1::ShortFormController, type: :controller do
 
         expect(Force::ShortFormService).to have_received(:create_or_update)
           .with(hash_including(submittedById: counselor_contact_id), anything)
+      end
+
+      it 'records the counselor when deleting the applicant duplicate draft' do
+        allow(Force::ShortFormService).to receive(:get_for_user).and_return(
+          [{
+            'id' => 'draft123',
+            'listingID' => '12345',
+            'status' => 'Draft',
+          }],
+        )
+        allow(Force::ShortFormService).to receive(:delete)
+
+        post :submit_application
+
+        expect(Force::ShortFormService).to have_received(:get_for_user)
+          .with(applicant_contact_id)
+        expect(Force::ShortFormService).to have_received(:delete)
+          .with('draft123', counselor_contact_id)
       end
 
       # Given a counselor whose hc_session has expired
@@ -991,7 +1024,8 @@ describe Api::V1::ShortFormController, type: :controller do
         delete :delete_application, params: { id: 'app123' }
 
         expect(response).to have_http_status(:ok), response.body
-        expect(Force::ShortFormService).to have_received(:delete).with('app123')
+        expect(Force::ShortFormService).to have_received(:delete)
+          .with('app123', counselor_contact_id)
       end
     end
   end
@@ -1165,7 +1199,19 @@ describe Api::V1::ShortFormController, type: :controller do
         delete :delete_application, params: { id: 'app123' }
 
         expect(response).to have_http_status(:ok)
-        expect(Force::ShortFormService).to have_received(:delete).with('app123')
+        expect(Force::ShortFormService).to have_received(:delete)
+          .with('app123', contact_id)
+      end
+
+      it 'logs the user who deleted the application' do
+        allow(Rails.logger).to receive(:info)
+
+        delete :delete_application, params: { id: 'app123' }
+
+        expect(Rails.logger).to have_received(:info).with(
+          "ShortFormController#delete_application: applicationId='app123', " \
+          "salesforceContactId='#{contact_id}'",
+        )
       end
 
       it 'does not delete an application owned by another user' do
@@ -1265,7 +1311,8 @@ describe Api::V1::ShortFormController, type: :controller do
         delete :delete_application, params: { id: 'app123' }
 
         expect(response).to have_http_status(:ok)
-        expect(Force::ShortFormService).to have_received(:delete).with('app123')
+        expect(Force::ShortFormService).to have_received(:delete)
+          .with('app123', contact_id)
       end
     end
   end

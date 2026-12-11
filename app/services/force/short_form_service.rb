@@ -85,8 +85,8 @@ module Force
       application.merge(reset)
     end
 
-    def self.delete(id)
-      Request.new.delete("/shortForm/delete/#{id}")
+    def self.delete(id, contact_id)
+      Request.new.delete("/shortForm/delete/#{id}?contactId=#{contact_id}")
     end
 
     def self.attach_file(application, file, filename)
