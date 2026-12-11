@@ -44,6 +44,7 @@
   "accountLayout.contact.back": "Back to account overview",
   "accountLayout.contact.changeEmail": "To change your email, update your <a href='%{href}'>account settings</a>.",
   "accountLayout.contact.changeInfo": "Changes update contact info for all applications. This includes applications you already submitted.",
+  "accountLayout.contact.changeInfoHousingCounselor": "Only the owner of this account can change their contact info.",
   "accountLayout.contact.changeLoginEmail": "To change the email you use to sign in, go to <a href='%{href}'>account settings</a>.",
   "accountLayout.contact.changesSaved": "Changes saved.",
   "accountLayout.contact.errorMissing": "Enter phone number",

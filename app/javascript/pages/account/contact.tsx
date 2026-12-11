@@ -45,9 +45,11 @@ const getPhoneDefaultValues = (profile: User) => ({
 const ContactPhoneForm = ({
   profile,
   saveProfile,
+  isDelegated,
 }: {
   profile: User
   saveProfile: (profile: User) => void
+  isDelegated?: boolean
 }) => {
   const [showSaveBanner, setShowSaveBanner] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -129,13 +131,14 @@ const ContactPhoneForm = ({
       <Card.Section className={styles.phoneSection}>
         <FormProvider {...formMethods}>
           <Form onSubmit={handleSubmit(onSubmit)}>
-            <PhoneFieldset />
+            <PhoneFieldset disabled={isDelegated} />
             <Button
               type="submit"
               variant="primary-outlined"
               className={styles.saveButton}
               size="sm"
               loadingMessage={loading ? t("accountLayout.contact.savePhone") : undefined}
+              disabled={isDelegated}
             >
               {t("accountLayout.contact.savePhone")}
             </Button>
@@ -149,7 +152,11 @@ const ContactPhoneForm = ({
 const Contact = () => {
   const { getAssetPath } = useContext(ConfigContext)
   const { profile, saveProfile } = useContext(UserContext)
-
+  const { unleashFlag: housingCounselorAccessEnabled } = useFeatureFlag(
+    UNLEASH_FLAG.HOUSING_COUNSELOR_ACCESS,
+    false
+  )
+  const isDelegated = profile?.isDelegated && housingCounselorAccessEnabled
   return (
     <Layout>
       <AccountLayout>
@@ -164,7 +171,11 @@ const Contact = () => {
             <p className="field-note text-base">{t("accountLayout.contact.subtitle")}</p>
           </Card.Header>
           <Message className={styles.contactSection}>
-            {t("accountLayout.contact.changeInfo")}
+            {t(
+              isDelegated
+                ? "accountLayout.contact.changeInfoHousingCounselor"
+                : "accountLayout.contact.changeInfo"
+            )}
           </Message>
           <Card.Section divider="inset">
             <p className={styles.contactFieldLabel}>{t("label.emailAddress")}</p>
@@ -175,7 +186,7 @@ const Contact = () => {
               )}
             </p>
           </Card.Section>
-          {profile && <ContactPhoneForm profile={profile} saveProfile={saveProfile} />}
+          {profile && <ContactPhoneForm profile={profile} saveProfile={saveProfile} isDelegated />}
           <Card.Footer className={styles.footer}>
             <Link href={getMyAccountPath()}>{t("accountLayout.contact.back")}</Link>
           </Card.Footer>

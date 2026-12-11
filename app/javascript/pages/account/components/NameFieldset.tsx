@@ -13,6 +13,7 @@ interface NameFieldsetProps {
   defaultLastName?: string
   onChange?: () => void
   note?: React.ReactNode
+  disabled?: boolean
 }
 
 export const handleNameServerErrors = (
@@ -65,6 +66,7 @@ const NameFieldset = ({
   defaultMiddleName,
   defaultLastName,
   note,
+  disabled = false,
 }: NameFieldsetProps) => {
   const hasError = errors?.firstName || errors?.lastName || errors?.middleName
 
@@ -87,6 +89,7 @@ const NameFieldset = ({
         }}
         inputProps={{ required: true }}
         onChange={onChange}
+        disabled={disabled}
       />
       <Field
         className="mb-4"
@@ -96,6 +99,7 @@ const NameFieldset = ({
         defaultValue={defaultMiddleName ?? null}
         register={register}
         onChange={onChange}
+        disabled={disabled}
       />
       <Field
         className="mb-4"
@@ -114,6 +118,7 @@ const NameFieldset = ({
         }}
         onChange={onChange}
         inputProps={{ required: true }}
+        disabled={disabled}
       />
     </Fieldset>
   )
