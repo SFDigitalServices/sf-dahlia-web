@@ -20,8 +20,9 @@ import {
   isOpen,
   isRental,
   paperApplicationURLs,
+  habitatLinkHref,
 } from "../../util/listingUtil"
-import { getSfGovUrl, renderInlineMarkup } from "../../util/languageUtil"
+import { getSfGovUrl, renderInlineMarkup, withoutLinkDestinations } from "../../util/languageUtil"
 import "./ListingDetailsApply.scss"
 import { getAddProfilePath, getSignInPath, localizedPath } from "../../util/routeUtil"
 import { ListingState } from "../listings/ListingState"
@@ -136,16 +137,25 @@ const ApplyOnlineButton = ({ listingId }: { listingId: string }) => {
   return <ApplyButton href={applyLink} />
 }
 
+const habitatFulfillEligibilityRequirements = (buildingSelectionCriteriaUrl?: string) => {
+  const href = habitatLinkHref(buildingSelectionCriteriaUrl)
+  return href
+    ? t("listings.apply.fulfillEligibilityRequirements", { url: href })
+    : withoutLinkDestinations(t("listings.apply.fulfillEligibilityRequirements"))
+}
+
 const StandardHowToApply = ({
   listingId,
   isListingRental,
   isHabitatListing,
   acceptingPaperApps,
+  buildingSelectionCriteriaUrl,
 }: {
   listingId: string
   isListingRental: boolean
   isHabitatListing: boolean
   acceptingPaperApps: boolean
+  buildingSelectionCriteriaUrl?: string
 }) => {
   const [paperApplicationsOpen, setPaperApplicationsOpen] = useState(false)
 
@@ -155,13 +165,13 @@ const StandardHowToApply = ({
         <>
           <p className={"mb-4"}>
             {renderInlineMarkup(
-              t("listings.apply.fulfillEligibilityRequirements", {
-                url: isHabitatListing
-                  ? "https://habitatgsf.org/amber-drive-sf/"
-                  : getSfGovUrl(
+              isHabitatListing
+                ? habitatFulfillEligibilityRequirements(buildingSelectionCriteriaUrl)
+                : t("listings.apply.fulfillEligibilityRequirements", {
+                    url: getSfGovUrl(
                       "https://sf.gov/determine-if-you-can-buy-affordable-housing-program"
                     ),
-              })
+                  })
             )}
           </p>
           {!isHabitatListing && (
@@ -238,6 +248,7 @@ export const ListingDetailsApply = ({ listing }: ListingDetailsApplyProps) => {
       isListingRental={isListingRental}
       isHabitatListing={isHabitatListing(listing)}
       acceptingPaperApps={acceptingPaperApps}
+      buildingSelectionCriteriaUrl={listing.Building_Selection_Criteria}
     />
   )
 

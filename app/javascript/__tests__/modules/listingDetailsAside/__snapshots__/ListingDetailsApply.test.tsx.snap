@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`ListingDetailsApply displays habitat link for eligibility requirements when listing is habitat and is open 1`] = `
+exports[`ListingDetailsApply displays a dead-end eligibility requirements link when an open Habitat listing has no Building Selection Criteria URL 1`] = `
 <DocumentFragment>
   <div
     class="md:px-0 px-2"
@@ -24,7 +24,6 @@ exports[`ListingDetailsApply displays habitat link for eligibility requirements 
           >
             Make sure you fulfill the 
             <a
-              href="https://habitatgsf.org/amber-drive-sf/"
               target="_blank"
             >
               eligibility requirements

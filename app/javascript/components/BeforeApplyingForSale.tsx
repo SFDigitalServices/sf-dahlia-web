@@ -1,6 +1,12 @@
 import React from "react"
 import { Heading, ListSection, t } from "@bloom-housing/ui-components"
-import { getSfGovUrl, renderInlineMarkup, renderMarkup } from "../util/languageUtil"
+import {
+  getSfGovUrl,
+  renderInlineMarkup,
+  renderMarkup,
+  withoutLinkDestinations,
+} from "../util/languageUtil"
+import { habitatLinkHref } from "../util/listingUtil"
 
 export enum BeforeApplyingType {
   DIRECTORY,
@@ -12,8 +18,19 @@ export interface BeforeApplyingForSaleProps {
    * Header will display differently depending on type
    */
   beforeApplyingType: BeforeApplyingType
+  buildingSelectionCriteriaUrl?: string
 }
-export const BeforeApplyingForSale = ({ beforeApplyingType }: BeforeApplyingForSaleProps) => {
+const habitatReadFullList = (buildingSelectionCriteriaUrl?: string) => {
+  const href = habitatLinkHref(buildingSelectionCriteriaUrl)
+  return href
+    ? t("saleDirectory.beforeApplying.readFullList", { url: href })
+    : withoutLinkDestinations(t("saleDirectory.beforeApplying.readFullList"))
+}
+
+export const BeforeApplyingForSale = ({
+  beforeApplyingType,
+  buildingSelectionCriteriaUrl,
+}: BeforeApplyingForSaleProps) => {
   const listClassNames = ["numbered-list", "my-5"]
   let listItems, requirements
 
@@ -27,11 +44,7 @@ export const BeforeApplyingForSale = ({ beforeApplyingType }: BeforeApplyingForS
 
   // different requirements + list items for habitat vs other sales
   if (beforeApplyingType === BeforeApplyingType.LISTING_DETAILS_HABITAT) {
-    requirements = renderMarkup(
-      `${t("saleDirectory.beforeApplying.readFullList", {
-        url: "https://habitatgsf.org/amber-drive-sf/",
-      })}`
-    )
+    requirements = renderMarkup(habitatReadFullList(buildingSelectionCriteriaUrl))
 
     listItems = [
       {

@@ -1,3 +1,33 @@
+HABITAT_INFORMATION_SESSION_KEY = 'a2_community_screening.habitat.you_or_anyone_desc'
+
+normalizedHttpUrl = (url) ->
+  try
+    parsed = new URL(url)
+    if parsed.protocol in ['http:', 'https:'] then parsed.href else null
+  catch error
+    null
+
+# The translation interpolates the URL into a single-quoted href that ng-bind-html parses as
+# HTML. The normalized form drops stray whitespace and percent-encodes " < >, but keeps ' in the
+# path, which could end the attribute early, so a quote is still rejected. & is escaped so the
+# HTML parse can't decode entity-like text into a different URL.
+habitatLinkHref = (url) ->
+  return null unless url
+  href = normalizedHttpUrl(url)
+  return null unless href and href.indexOf("'") == -1
+  href.replace(/&/g, '&amp;')
+
+# Leaves a placeholder <a> that keeps link styling but goes nowhere.
+withoutLinkDestinations = (translatedString) ->
+  translatedString.replace(/\s+href\s*=\s*(["'])[^"']*\1/g, '')
+
+habitatInformationSessionDescription = ($translate, listing) ->
+  href = habitatLinkHref(listing.Building_Selection_Criteria)
+  if href
+    $translate.instant(HABITAT_INFORMATION_SESSION_KEY, { url: href })
+  else
+    withoutLinkDestinations($translate.instant(HABITAT_INFORMATION_SESSION_KEY))
+
 angular.module('dahlia.directives')
 .directive 'communityScreeningHeader', ['$translate', ($translate) ->
   replace: true
@@ -38,7 +68,7 @@ angular.module('dahlia.directives')
         scope.communityEligibilityErrorMsg.push($translate.instant('error.accessible_only_anyone'))
       when 'Habitat for Humanity'
         scope.title = $translate.instant('a2_community_screening.habitat.you_or_anyone')
-        scope.description = $translate.instant('a2_community_screening.habitat.you_or_anyone_desc', {url: "https://habitatgsf.org/amber-drive-info/ "})
+        scope.description = habitatInformationSessionDescription($translate, listing)
         scope.labels.communityScreeningYes = $translate.instant('a2_community_screening.habitat.yes_i_attended')
         scope.communityEligibilityErrorMsg.push($translate.instant('error.habitat'))
 
