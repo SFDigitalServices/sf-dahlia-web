@@ -1132,6 +1132,13 @@ describe("<SettingsPage />", () => {
       expect(screen.getByRole("button", { name: "Save name" })).toBeInTheDocument()
       expect(screen.queryByRole("button", { name: /share my account/i })).toBeNull()
     })
+
+    it("shows the share section when the counselor status request fails", async () => {
+      await renderSettings({ statusRequestFails: true })
+
+      await waitFor(() => expect(statusRequested()).toBe(true))
+      expect(await screen.findByRole("button", { name: /share my account/i })).toBeInTheDocument()
+    })
   })
 
   describe("the Devise legacy sections", () => {
