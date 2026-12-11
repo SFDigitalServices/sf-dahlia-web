@@ -114,11 +114,7 @@ export const userObjectGenerator = ({
 }
 
 export const interceptUnleashFlags = () => {
-  const toggleOffNames = new Set([
-    "temp.all.housingCounselorAccess",
-    "temp.webapp.auth.clerk",
-    "temp.webapp.newAccountLayout",
-  ])
+  const toggleOffNames = new Set(["temp.all.housingCounselorAccess", "temp.webapp.auth.clerk"])
   const toggleOnNames = new Set([""])
   cy.intercept(
     "GET",

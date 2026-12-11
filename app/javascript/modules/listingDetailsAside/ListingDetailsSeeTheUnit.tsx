@@ -8,6 +8,7 @@ import { faEnvelope } from "@fortawesome/free-solid-svg-icons"
 import { ListingDetailsOpenHouses } from "./ListingDetailsOpenHouses"
 import { ListingOnlineDetail } from "../../api/types/rails/listings/BaseRailsListing"
 import { getTranslatedString, renderInlineMarkup } from "../../util/languageUtil"
+import { isHabitatListing } from "../../util/listingUtil"
 
 export interface SeeTheUnitProps {
   listing: RailsListing
@@ -79,16 +80,26 @@ export const ListingDetailsSeeTheUnit = ({ listing }: SeeTheUnitProps) => {
       )}
       {(listing.Multiple_Listing_Service_URL || listing.Listing_Online_Details) &&
         SeeDetailsOnline(listing)}
-      <SeeTheUnitSubsection title={t("seeTheUnit.makeAnAppointment")}>
-        <p className="text-sm pb-3">{t("seeTheUnit.requestATour")}</p>
-        <p>{listing.Leasing_Agent_Name}</p>
-        <p className="text-gray-700 text-sm">
-          {getTranslatedString(
-            listing.Leasing_Agent_Title,
-            "Leasing_Agent_Title__c",
-            listing.translations
-          )}
-        </p>
+      <SeeTheUnitSubsection
+        title={
+          isHabitatListing(listing)
+            ? t("seeTheUnit.getMoreInformation")
+            : t("seeTheUnit.makeAnAppointment")
+        }
+      >
+        {!isHabitatListing(listing) && (
+          <p className="text-sm pb-3">{t("seeTheUnit.requestATour")}</p>
+        )}
+        {listing.Leasing_Agent_Name && <p>{listing.Leasing_Agent_Name}</p>}
+        {listing.Leasing_Agent_Title && (
+          <p className="text-gray-700 text-sm">
+            {getTranslatedString(
+              listing.Leasing_Agent_Title,
+              "Leasing_Agent_Title__c",
+              listing.translations
+            )}
+          </p>
+        )}
         <div className="pt-2">
           <p className="pb-1">
             <a

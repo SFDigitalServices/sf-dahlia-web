@@ -88,7 +88,6 @@ const getLanguageItems = () => {
 const getMenuLinks = (
   signedIn: boolean,
   onSignOut: () => void | Promise<void>,
-  accountLayoutEnabled: boolean,
   getAssetPath: (path: string) => string,
   hideSignInAndAccount: boolean
 ) => {
@@ -116,42 +115,34 @@ const getMenuLinks = (
       title: t("accountLayout.nav.account"),
       subMenuLinks: [
         {
-          title: accountLayoutEnabled ? t("accountLayout.nav.overview") : t("nav.myDashboard"),
+          title: t("accountLayout.nav.overview"),
           href: localizedPath("/account"),
           iconElement: <Icon symbol="profile" size="medium" className="pr-2" />,
         },
-        ...(accountLayoutEnabled
-          ? [
-              {
-                title: t("accountLayout.nav.contactInfo"),
-                href: localizedPath("/account/contact"),
-                iconElement: (
-                  <img
-                    src={getAssetPath("contact-info.svg")}
-                    alt=""
-                    className="pr-2"
-                    style={{ height: "1rem" }}
-                  />
-                ),
-              },
-            ]
-          : []),
         {
-          title: accountLayoutEnabled
-            ? t("accountLayout.nav.applications")
-            : t("nav.myApplications"),
+          title: t("accountLayout.nav.contactInfo"),
+          href: localizedPath("/account/contact"),
+          iconElement: (
+            <img
+              src={getAssetPath("contact-info.svg")}
+              alt=""
+              className="pr-2"
+              style={{ height: "1rem" }}
+            />
+          ),
+        },
+        {
+          title: t("accountLayout.nav.applications"),
           href: localizedPath("/account/applications"),
           iconElement: <Icon symbol="application" size="medium" className="pr-2" />,
         },
         {
-          title: accountLayoutEnabled
-            ? t("accountSettings.title.sentenceCase")
-            : t("nav.accountSettings"),
+          title: t("accountSettings.title.sentenceCase"),
           href: localizedPath("/account/settings"),
           iconElement: <Icon symbol="settings" size="medium" className="pr-2" />,
         },
         {
-          title: accountLayoutEnabled ? t("accountLayout.nav.signOut") : t("nav.signOut"),
+          title: t("accountLayout.nav.signOut"),
           iconElement: <div className="w-6" />, // Empty div to keep the icon space
           onClick: () => {
             void onSignOut()
@@ -184,7 +175,6 @@ const LayoutContent = ({
 }) => {
   const { getAssetPath } = useContext(ConfigContext)
   const { pathname } = useLocation()
-  const { unleashFlag: accountLayoutEnabled } = useFeatureFlag(UNLEASH_FLAG.ACCOUNTS_LAYOUT, false)
   const [toastToRender, setToastToRender] = useState<AUTH_TOAST_TO_RENDER | null>(null)
 
   useEffect(() => {
@@ -276,7 +266,6 @@ const LayoutContent = ({
             menuLinks={getMenuLinks(
               signedIn,
               onSignOut,
-              accountLayoutEnabled,
               getAssetPath,
               isSignInOrCreateAccountFlow(pathname)
             )}

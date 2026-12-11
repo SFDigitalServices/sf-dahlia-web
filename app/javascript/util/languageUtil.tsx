@@ -321,7 +321,7 @@ export const getBMRApplicationUrl = (): string => {
 export const getTranslatedString = (
   originalValue: string,
   fieldName: string,
-  translations: RailsTranslations
+  translations?: RailsTranslations
 ) => {
   const languageCode = getPageLanguageCode()
   if (!languageCode) {
