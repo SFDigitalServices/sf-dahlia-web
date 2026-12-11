@@ -54,7 +54,7 @@ RSpec.configure do |config|
   config.infer_spec_type_from_file_location!
 
   config.include FactoryBot::Syntax::Methods
-  config.include Devise::TestHelpers, type: :controller
+  config.include Devise::Test::ControllerHelpers, type: :controller
   config.extend DeviseMacros
 
   # Rails 8 draws routes lazily when eager_load is off, and Devise.mappings is
