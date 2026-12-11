@@ -222,7 +222,10 @@ const HousingCounselorEmailMessage = () => (
 const EmailSection = () => {
   const navigate = useNavigate()
   const { user } = useSignUpSession()
-  const loginEmail = user?.primaryEmailAddress?.emailAddress
+  const { profile } = useContext(UserContext)
+  // A delegated counselor is still signed in to Clerk as themselves, so show the
+  // applicant's Salesforce email from the profile instead of the Clerk user's.
+  const loginEmail = profile?.isDelegated ? profile.email : user?.primaryEmailAddress?.emailAddress
   const { emailLocked } = useOwnEmailLockedForHousingCounselor()
 
   return (
@@ -238,7 +241,9 @@ const EmailSection = () => {
         <Button
           type="button"
           variant="primary-outlined"
-          disabled={emailLocked}
+          // A delegated counselor is signed in to Clerk as themselves, so this would change
+          // their own login email, not the applicant's.
+          disabled={emailLocked || Boolean(profile?.isDelegated)}
           onClick={() => {
             void navigate(getUpdateEmailPath(), {
               state: { flow: AUTH_FLOW.UPDATE_EMAIL },
@@ -320,6 +325,7 @@ const PasswordSectionDevise = ({ user, setUser }: SectionProps) => {
 const PasswordSection = () => {
   const navigate = useNavigate()
   const { hasPassword: userHasPassword } = useSignUpSession()
+  const { profile } = useContext(UserContext)
 
   return (
     <FormSection fullWidthDivider>
@@ -333,6 +339,9 @@ const PasswordSection = () => {
         <Button
           type="button"
           variant="primary-outlined"
+          // A delegated counselor can't change the applicant's password, or their own:
+          // they change their own password from their own account, not while delegated.
+          disabled={Boolean(profile?.isDelegated)}
           onClick={() => {
             void navigate(userHasPassword ? getChangePasswordPath() : getAddPasswordPath(), {
               state: { accountSettingsFlow: true },

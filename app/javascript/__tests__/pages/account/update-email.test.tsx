@@ -15,7 +15,7 @@ import {
   getSignInPath,
   getUpdateEmailCodePath,
 } from "../../../util/routeUtil"
-import { setupUserContext } from "../../__util__/accountUtils"
+import { mockProfileStub, setupUserContext } from "../../__util__/accountUtils"
 import {
   mockWindowLocation,
   renderAndLoadAsync,
@@ -113,6 +113,29 @@ describe("<UpdateEmail />", () => {
         emailLocked: true,
         emailLockKnown: true,
       })
+    })
+
+    it("sends them back to account settings", async () => {
+      await renderPage()
+
+      expect(mockNavigate).toHaveBeenCalledWith(getMyAccountSettingsPath())
+    })
+
+    it("does not show the form, so no verification code can be requested", async () => {
+      const user = makeUser()
+      await renderPage(user)
+
+      expect(screen.queryByRole("textbox")).not.toBeInTheDocument()
+      expect(user.createEmailAddress).not.toHaveBeenCalled()
+    })
+  })
+
+  // Given a housing counselor acting for an applicant (signed in to Clerk as themselves)
+  // When they go straight to the update-email page
+  // Then they are sent back to account settings, so they can't change their own login email
+  describe("when a housing counselor acting for an applicant opens the page", () => {
+    beforeEach(() => {
+      setupUserContext({ loggedIn: true, mockProfile: { ...mockProfileStub, isDelegated: true } })
     })
 
     it("sends them back to account settings", async () => {
