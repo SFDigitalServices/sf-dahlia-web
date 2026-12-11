@@ -357,6 +357,7 @@ const HousingCounselorSection = ({ user, setUser }: SectionProps) => {
     handleSubmit,
     formState: { errors },
   } = useForm({ mode: "onTouched" })
+  const { signedInAsCounselor, counselorStatusKnown } = useSignedInAsHousingCounselor()
   const accessShared = !!user?.housingCounselingAgencyId
 
   const clearToasts = () => {
@@ -418,6 +419,8 @@ const HousingCounselorSection = ({ user, setUser }: SectionProps) => {
         setLoading(false)
       })
   }
+
+  if (!counselorStatusKnown || signedInAsCounselor) return null
 
   return (
     <>

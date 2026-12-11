@@ -990,7 +990,8 @@ describe("<SettingsPage />", () => {
 
   // TODO: DAH-4262 cleanup after clerk flag is on
   // DAH-4320: a housing counselor signed in as themselves can't change their own email.
-  describe("the email section for a housing counselor", () => {
+  // DAH-4317: nor can they share their own account with an agency.
+  describe("a housing counselor's own settings", () => {
     const statusUrl = "/api/v1/housing-counselor/status"
     let originalLocation: Location
 
@@ -1098,6 +1099,15 @@ describe("<SettingsPage />", () => {
 
       await waitFor(() => expect(statusRequested()).toBe(true))
       expectUsualEmailSection()
+    })
+
+    it("hides the share section from a counselor signed in as themselves", async () => {
+      await renderSettings()
+
+      expect(
+        await screen.findByText(/to change your email address as a housing counselor, you must:/i)
+      ).toBeInTheDocument()
+      expect(screen.queryByRole("button", { name: /share my account/i })).toBeNull()
     })
   })
 
