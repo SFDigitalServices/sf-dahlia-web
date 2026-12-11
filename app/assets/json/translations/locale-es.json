@@ -207,7 +207,7 @@
             "look_for_your_program_number": "Busque su número del programa en un correo electrónico de Plus Housing. ¿No lo tiene? Envíe un correo electrónico a {{emailLink}}.",
             "part_of_plus_housing_program": "Parte del programa Plus Housing",
             "plus_housing_program_number": "Número del programa Plus Housing",
-            "subtitle": "El <a href='{{plusHousingProgramUrl}}' target='_blank'>programa Plus Housing </a> es para personas que tienen VIH/SIDA. Las personas que forman parte del programa Plus Housing tienen prioridad en el sorteo de {{buildingName}}. Necesita su número del programa Plus Housing.",
+            "subtitle": "El <a href='{{plusHousingProgramUrl}}' target='_blank'>programa Plus Housing </a> es para personas que tienen VIH o sida. Las personas que forman parte del programa Plus Housing tienen prioridad en el sorteo de {{buildingName}}. Necesita su número del programa Plus Housing.",
             "title": "¿Forma parte del programa Plus Housing?"
         },
         "choose_applicant_details": {
@@ -1305,8 +1305,7 @@
             "my_favorites": "Mis Favoritos",
             "rent": "Alquilar",
             "sign_in": "Inicie sesión",
-            "sign_out": "Cierre sesión",
-            "top_message_required_login": "A partir del {{date}}: Necesita una cuenta para solicitar vivienda. Si aún no tiene una, <a target='_self' href='{{link}}'>cree una cuenta en DAHLIA</a>."
+            "sign_out": "Cierre sesión"
         },
         "page_title": {
             "additional_resources": "Más oportunidades de vivienda",
