@@ -1000,6 +1000,7 @@ describe("<SettingsPage />", () => {
       isDelegated = false,
       hcFlagEnabled = true,
       statusRequestFails = false,
+      statusPending = false,
     } = {}) => {
       document.documentElement.lang = "en"
       originalLocation = mockWindowLocation()
@@ -1010,6 +1011,7 @@ describe("<SettingsPage />", () => {
       setupUserContext({ loggedIn: true, mockProfile: { ...mockProfileStub, isDelegated } })
       ;(get as jest.Mock).mockImplementation((url: string) => {
         if (url !== statusUrl) return Promise.resolve({ data: { agencies: [] } })
+        if (statusPending) return new Promise(() => {})
         return statusRequestFails
           ? Promise.reject(new Error("Network Error"))
           : Promise.resolve({ data: { isHousingCounselor } })
@@ -1121,6 +1123,14 @@ describe("<SettingsPage />", () => {
 
       expect(await screen.findByRole("button", { name: /share my account/i })).toBeInTheDocument()
       expect(statusRequested()).toBe(false)
+    })
+
+    it("does not show the share section while the counselor status is loading", async () => {
+      await renderSettings({ statusPending: true })
+
+      await waitFor(() => expect(statusRequested()).toBe(true))
+      expect(screen.getByRole("button", { name: "Save name" })).toBeInTheDocument()
+      expect(screen.queryByRole("button", { name: /share my account/i })).toBeNull()
     })
   })
 
