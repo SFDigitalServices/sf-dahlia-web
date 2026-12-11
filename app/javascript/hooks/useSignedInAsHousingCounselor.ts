@@ -6,12 +6,12 @@ import { bearerToken } from "../authentication/session/authStatus"
 import { UNLEASH_FLAG } from "../modules/constants"
 import { useFeatureFlag } from "./useFeatureFlag"
 
-export type OwnEmailLock = { emailLocked: boolean; emailLockKnown: boolean }
+export type CounselorStatus = { signedInAsCounselor: boolean; counselorStatusKnown: boolean }
 
-const UNKNOWN: OwnEmailLock = { emailLocked: false, emailLockKnown: false }
-const UNLOCKED: OwnEmailLock = { emailLocked: false, emailLockKnown: true }
+const UNKNOWN: CounselorStatus = { signedInAsCounselor: false, counselorStatusKnown: false }
+const NOT_COUNSELOR: CounselorStatus = { signedInAsCounselor: false, counselorStatusKnown: true }
 
-type LockConditions = {
+type StatusConditions = {
   flagsReady: boolean
   housingCounselorAccessEnabled: boolean
   profileLoaded: boolean
@@ -20,29 +20,30 @@ type LockConditions = {
 
 // Decides without a network request when it can; null means "ask Salesforce".
 // Order matters: while flags or the profile load, their values read as "off"/"no
-// profile", which would otherwise look like "unlocked".
-const lockWithoutLookup = ({
+// profile", which would otherwise look like "not a counselor".
+const statusWithoutLookup = ({
   flagsReady,
   housingCounselorAccessEnabled,
   profileLoaded,
   actingAsThemselves,
-}: LockConditions): OwnEmailLock | null => {
+}: StatusConditions): CounselorStatus | null => {
   if (!flagsReady) return UNKNOWN
-  if (!housingCounselorAccessEnabled) return UNLOCKED
+  if (!housingCounselorAccessEnabled) return NOT_COUNSELOR
   if (!profileLoaded) return UNKNOWN
-  if (!actingAsThemselves) return UNLOCKED
+  if (!actingAsThemselves) return NOT_COUNSELOR
   return null
 }
 
-// DAH-4320: display only. Rails refuses a counselor's Salesforce email change itself.
-export const useOwnEmailLockedForHousingCounselor = (): OwnEmailLock => {
+// Display only (DAH-4320, DAH-4317). Rails refuses a counselor's own email and agency
+// changes itself.
+export const useSignedInAsHousingCounselor = (): CounselorStatus => {
   const { profile, initialStateLoaded } = useContext(UserContext)
   const { getCredentials } = useAuthSession()
   const { unleashFlag: housingCounselorAccessEnabled, flagsReady } = useFeatureFlag(
     UNLEASH_FLAG.HOUSING_COUNSELOR_ACCESS,
     false
   )
-  const decided = lockWithoutLookup({
+  const decided = statusWithoutLookup({
     flagsReady,
     housingCounselorAccessEnabled,
     // UserProvider never sets initialStateLoaded when a profile loads, only when it gives up
@@ -51,20 +52,20 @@ export const useOwnEmailLockedForHousingCounselor = (): OwnEmailLock => {
     actingAsThemselves: Boolean(profile) && !profile?.isDelegated,
   })
   const needsLookup = decided === null
-  const [lookup, setLookup] = useState<OwnEmailLock>(UNKNOWN)
+  const [lookup, setLookup] = useState<CounselorStatus>(UNKNOWN)
 
   useEffect(() => {
     if (!needsLookup) return
     let superseded = false
     void (async () => {
-      let locked = false
+      let isCounselor = false
       try {
         const sessionToken = bearerToken(await getCredentials())
-        if (sessionToken) locked = await getHousingCounselorStatus(sessionToken)
+        if (sessionToken) isCounselor = await getHousingCounselorStatus(sessionToken)
       } catch {
-        // An unknown status shows the usual section; Rails still refuses the change.
+        // An unknown status shows the usual sections; Rails still refuses the change.
       }
-      if (!superseded) setLookup({ emailLocked: locked, emailLockKnown: true })
+      if (!superseded) setLookup({ signedInAsCounselor: isCounselor, counselorStatusKnown: true })
     })()
     return () => {
       superseded = true

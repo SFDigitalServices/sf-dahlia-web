@@ -1,6 +1,6 @@
 import React from "react"
 import { act, renderHook, waitFor } from "@testing-library/react"
-import { useOwnEmailLockedForHousingCounselor } from "../../hooks/useOwnEmailLockedForHousingCounselor"
+import { useSignedInAsHousingCounselor } from "../../hooks/useSignedInAsHousingCounselor"
 import UserContext, { ContextProps } from "../../authentication/context/UserContext"
 import { useAuthSession } from "../../authentication/session/AuthSessionProvider"
 import { getHousingCounselorStatus } from "../../api/authApiService"
@@ -13,9 +13,9 @@ jest.mock("../../authentication/session/AuthSessionProvider", () => ({
 }))
 jest.mock("../../api/authApiService", () => ({ getHousingCounselorStatus: jest.fn() }))
 
-const UNKNOWN = { emailLocked: false, emailLockKnown: false }
-const UNLOCKED = { emailLocked: false, emailLockKnown: true }
-const LOCKED = { emailLocked: true, emailLockKnown: true }
+const UNKNOWN = { signedInAsCounselor: false, counselorStatusKnown: false }
+const NOT_COUNSELOR = { signedInAsCounselor: false, counselorStatusKnown: true }
+const COUNSELOR = { signedInAsCounselor: true, counselorStatusKnown: true }
 
 const deferred = <T,>() => {
   let resolve!: (value: T) => void
@@ -37,12 +37,12 @@ const setFlag = ({ ready = true, enabled = true } = {}) => {
   ;(useFeatureFlag as jest.Mock).mockReturnValue({ flagsReady: ready, unleashFlag: enabled })
 }
 
-describe("useOwnEmailLockedForHousingCounselor", () => {
+describe("useSignedInAsHousingCounselor", () => {
   let context: Partial<ContextProps>
   const getCredentials = jest.fn()
 
-  const renderLockHook = () =>
-    renderHook(() => useOwnEmailLockedForHousingCounselor(), {
+  const renderStatusHook = () =>
+    renderHook(() => useSignedInAsHousingCounselor(), {
       wrapper: ({ children }: { children: React.ReactNode }) => (
         <UserContext.Provider value={context}>{children}</UserContext.Provider>
       ),
@@ -65,84 +65,84 @@ describe("useOwnEmailLockedForHousingCounselor", () => {
   it("is unknown while feature flags load", () => {
     setFlag({ ready: false, enabled: false })
 
-    expect(renderLockHook().result.current).toEqual(UNKNOWN)
+    expect(renderStatusHook().result.current).toEqual(UNKNOWN)
     expect(getHousingCounselorStatus).not.toHaveBeenCalled()
   })
 
-  it("is unlocked and known right away when the flag is off", () => {
+  it("is known not to be a counselor right away when the flag is off", () => {
     setFlag({ enabled: false })
 
-    expect(renderLockHook().result.current).toEqual(UNLOCKED)
+    expect(renderStatusHook().result.current).toEqual(NOT_COUNSELOR)
     expect(getHousingCounselorStatus).not.toHaveBeenCalled()
   })
 
   it("is unknown while the profile loads", () => {
     context = { profile: undefined, initialStateLoaded: false }
 
-    expect(renderLockHook().result.current).toEqual(UNKNOWN)
+    expect(renderStatusHook().result.current).toEqual(UNKNOWN)
   })
 
   // Regression (review app): a loaded profile with initialStateLoaded still false left the
   // hook unknown forever, so update-email rendered nothing and counselors weren't locked.
   it("looks up a signed-in user whose profile loaded", async () => {
-    const { result } = renderLockHook()
+    const { result } = renderStatusHook()
 
-    await waitFor(() => expect(result.current).toEqual(LOCKED))
+    await waitFor(() => expect(result.current).toEqual(COUNSELOR))
   })
 
-  it("is unlocked without a lookup when the profile failed to load", () => {
+  it("is not a counselor, without a lookup, when the profile failed to load", () => {
     context = { profile: undefined, initialStateLoaded: true, profileMissing: true }
 
-    expect(renderLockHook().result.current).toEqual(UNLOCKED)
+    expect(renderStatusHook().result.current).toEqual(NOT_COUNSELOR)
     expect(getHousingCounselorStatus).not.toHaveBeenCalled()
   })
 
-  it("is unlocked without a lookup for a counselor acting for an applicant", () => {
+  it("is not a counselor, without a lookup, when acting for an applicant", () => {
     context.profile = { ...mockProfileStub, isDelegated: true }
 
-    expect(renderLockHook().result.current).toEqual(UNLOCKED)
+    expect(renderStatusHook().result.current).toEqual(NOT_COUNSELOR)
     expect(getHousingCounselorStatus).not.toHaveBeenCalled()
   })
 
-  it("is unknown until the counselor lookup answers, then locked", async () => {
+  it("is unknown until the counselor lookup answers, then a counselor", async () => {
     const lookup = deferred<boolean>()
     ;(getHousingCounselorStatus as jest.Mock).mockReturnValue(lookup.promise)
 
-    const { result } = renderLockHook()
+    const { result } = renderStatusHook()
     expect(result.current).toEqual(UNKNOWN)
 
     await act(() => settle(lookup, true))
-    expect(result.current).toEqual(LOCKED)
+    expect(result.current).toEqual(COUNSELOR)
     expect(getHousingCounselorStatus).toHaveBeenCalledWith("clerk-session-token")
   })
 
-  it("is unlocked and known when the lookup fails", async () => {
+  it("is known not to be a counselor when the lookup fails", async () => {
     ;(getHousingCounselorStatus as jest.Mock).mockRejectedValue(new Error("Network Error"))
 
-    const { result } = renderLockHook()
+    const { result } = renderStatusHook()
 
-    await waitFor(() => expect(result.current).toEqual(UNLOCKED))
+    await waitFor(() => expect(result.current).toEqual(NOT_COUNSELOR))
   })
 
-  // Review finding: the lock must not outlive the conditions that set it.
-  it("unlocks when the flag turns off after locking", async () => {
-    const { result, rerender } = renderLockHook()
-    await waitFor(() => expect(result.current).toEqual(LOCKED))
+  // Review finding: the counselor status must not outlive the conditions that set it.
+  it("stops reporting a counselor when the flag turns off", async () => {
+    const { result, rerender } = renderStatusHook()
+    await waitFor(() => expect(result.current).toEqual(COUNSELOR))
 
     setFlag({ enabled: false })
     rerender()
 
-    expect(result.current).toEqual(UNLOCKED)
+    expect(result.current).toEqual(NOT_COUNSELOR)
   })
 
-  it("unlocks when the profile becomes delegated after locking", async () => {
-    const { result, rerender } = renderLockHook()
-    await waitFor(() => expect(result.current).toEqual(LOCKED))
+  it("stops reporting a counselor when the profile becomes delegated", async () => {
+    const { result, rerender } = renderStatusHook()
+    await waitFor(() => expect(result.current).toEqual(COUNSELOR))
 
     context = { ...context, profile: { ...mockProfileStub, isDelegated: true } }
     rerender()
 
-    expect(result.current).toEqual(UNLOCKED)
+    expect(result.current).toEqual(NOT_COUNSELOR)
   })
 
   // Review finding: a lookup that is superseded must not apply its late answer.
@@ -152,7 +152,7 @@ describe("useOwnEmailLockedForHousingCounselor", () => {
     ;(getHousingCounselorStatus as jest.Mock)
       .mockReturnValueOnce(firstLookup.promise)
       .mockReturnValueOnce(secondLookup.promise)
-    const { result, rerender } = renderLockHook()
+    const { result, rerender } = renderStatusHook()
     await waitFor(() => expect(getHousingCounselorStatus).toHaveBeenCalledTimes(1))
 
     // Conditions change and change back, so a second lookup starts
@@ -166,6 +166,6 @@ describe("useOwnEmailLockedForHousingCounselor", () => {
     expect(result.current).toEqual(UNKNOWN)
 
     await act(() => settle(secondLookup, false))
-    expect(result.current).toEqual(UNLOCKED)
+    expect(result.current).toEqual(NOT_COUNSELOR)
   })
 })

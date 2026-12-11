@@ -9,7 +9,7 @@ import {
 } from "../../util/routeUtil"
 import { useNavigate } from "react-router"
 import { useFeatureFlag } from "../../hooks/useFeatureFlag"
-import { useOwnEmailLockedForHousingCounselor } from "../../hooks/useOwnEmailLockedForHousingCounselor"
+import { useSignedInAsHousingCounselor } from "../../hooks/useSignedInAsHousingCounselor"
 import { AUTH_FLOW, UNLEASH_FLAG } from "../../modules/constants"
 import { useAuth } from "@clerk/react"
 import AuthLayout from "../../layouts/AuthLayout"
@@ -136,7 +136,7 @@ const UpdateEmail = (_props: { assetPaths: unknown }) => {
   const { needsReverification, redirectToReverification } = useReverificationRedirect(
     REVERIFICATION_FLOW.UPDATE_EMAIL
   )
-  const { emailLocked, emailLockKnown } = useOwnEmailLockedForHousingCounselor()
+  const { signedInAsCounselor, counselorStatusKnown } = useSignedInAsHousingCounselor()
 
   useEffect(() => {
     if (!flagsReady) return
@@ -151,8 +151,8 @@ const UpdateEmail = (_props: { assetPaths: unknown }) => {
     }
     // Wait for the counselor check, so no code is requested and no reverification
     // happens before we know this user may change their email here.
-    if (!emailLockKnown) return
-    if (emailLocked) {
+    if (!counselorStatusKnown) return
+    if (signedInAsCounselor) {
       void navigate(getMyAccountSettingsPath())
       return
     }
@@ -168,8 +168,8 @@ const UpdateEmail = (_props: { assetPaths: unknown }) => {
     isSignedIn,
     navigate,
     isAccountInitialized,
-    emailLockKnown,
-    emailLocked,
+    counselorStatusKnown,
+    signedInAsCounselor,
     needsReverification,
     redirectToReverification,
   ])
@@ -179,8 +179,8 @@ const UpdateEmail = (_props: { assetPaths: unknown }) => {
     clerkEnabled &&
     isLoaded &&
     isSignedIn &&
-    emailLockKnown &&
-    !emailLocked &&
+    counselorStatusKnown &&
+    !signedInAsCounselor &&
     !needsReverification
   if (!ready) {
     return null
