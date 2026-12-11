@@ -990,7 +990,8 @@ describe("<SettingsPage />", () => {
 
   // TODO: DAH-4262 cleanup after clerk flag is on
   // DAH-4320: a housing counselor signed in as themselves can't change their own email.
-  describe("the email section for a housing counselor", () => {
+  // DAH-4317: nor can they share their own account with an agency.
+  describe("a housing counselor's own settings", () => {
     const statusUrl = "/api/v1/housing-counselor/status"
     let originalLocation: Location
 
@@ -999,6 +1000,7 @@ describe("<SettingsPage />", () => {
       isDelegated = false,
       hcFlagEnabled = true,
       statusRequestFails = false,
+      statusPending = false,
     } = {}) => {
       document.documentElement.lang = "en"
       originalLocation = mockWindowLocation()
@@ -1009,6 +1011,7 @@ describe("<SettingsPage />", () => {
       setupUserContext({ loggedIn: true, mockProfile: { ...mockProfileStub, isDelegated } })
       ;(get as jest.Mock).mockImplementation((url: string) => {
         if (url !== statusUrl) return Promise.resolve({ data: { agencies: [] } })
+        if (statusPending) return new Promise(() => {})
         return statusRequestFails
           ? Promise.reject(new Error("Network Error"))
           : Promise.resolve({ data: { isHousingCounselor } })
@@ -1098,6 +1101,43 @@ describe("<SettingsPage />", () => {
 
       await waitFor(() => expect(statusRequested()).toBe(true))
       expectUsualEmailSection()
+    })
+
+    it("hides the share section from a counselor signed in as themselves", async () => {
+      await renderSettings()
+
+      expect(
+        await screen.findByText(/to change your email address as a housing counselor, you must:/i)
+      ).toBeInTheDocument()
+      expect(screen.queryByRole("button", { name: /share my account/i })).toBeNull()
+    })
+
+    it("shows the share section to someone who is not a counselor", async () => {
+      await renderSettings({ isHousingCounselor: false })
+
+      expect(await screen.findByRole("button", { name: /share my account/i })).toBeInTheDocument()
+    })
+
+    it("shows the share section to a counselor acting for an applicant", async () => {
+      await renderSettings({ isDelegated: true })
+
+      expect(await screen.findByRole("button", { name: /share my account/i })).toBeInTheDocument()
+      expect(statusRequested()).toBe(false)
+    })
+
+    it("does not show the share section while the counselor status is loading", async () => {
+      await renderSettings({ statusPending: true })
+
+      await waitFor(() => expect(statusRequested()).toBe(true))
+      expect(screen.getByRole("button", { name: "Save name" })).toBeInTheDocument()
+      expect(screen.queryByRole("button", { name: /share my account/i })).toBeNull()
+    })
+
+    it("shows the share section when the counselor status request fails", async () => {
+      await renderSettings({ statusRequestFails: true })
+
+      await waitFor(() => expect(statusRequested()).toBe(true))
+      expect(await screen.findByRole("button", { name: /share my account/i })).toBeInTheDocument()
     })
   })
 

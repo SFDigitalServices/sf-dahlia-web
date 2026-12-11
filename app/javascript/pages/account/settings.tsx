@@ -48,7 +48,7 @@ import { ErrorSummaryBanner } from "./components/ErrorSummaryBanner"
 import { ExpandedAccountAxiosError, getErrorMessage } from "./components/util"
 import { withAuthentication } from "../../authentication/withAuthentication"
 import { useFeatureFlag } from "../../hooks/useFeatureFlag"
-import { useOwnEmailLockedForHousingCounselor } from "../../hooks/useOwnEmailLockedForHousingCounselor"
+import { useSignedInAsHousingCounselor } from "../../hooks/useSignedInAsHousingCounselor"
 import { AUTH_FLOW, UNLEASH_FLAG } from "../../modules/constants"
 import settingsStyles from "./settings.module.scss"
 import { useLocation, useNavigate } from "react-router"
@@ -223,13 +223,13 @@ const EmailSection = () => {
   const navigate = useNavigate()
   const { user } = useSignUpSession()
   const loginEmail = user?.primaryEmailAddress?.emailAddress
-  const { emailLocked } = useOwnEmailLockedForHousingCounselor()
+  const { signedInAsCounselor } = useSignedInAsHousingCounselor()
 
   return (
     <FormSection>
       <Heading size="lg">{t("accountSettings.email.title")}</Heading>
       <p className={settingsStyles.settingsDescription}>{t("accountSettings.email.description")}</p>
-      {emailLocked && <HousingCounselorEmailMessage />}
+      {signedInAsCounselor && <HousingCounselorEmailMessage />}
       <div className={settingsStyles.settingsEmailFieldset}>
         <legend className={"fieldset-legend"}>{t("label.emailAddress")}</legend>
         <p>{loginEmail ?? null}</p>
@@ -238,7 +238,7 @@ const EmailSection = () => {
         <Button
           type="button"
           variant="primary-outlined"
-          disabled={emailLocked}
+          disabled={signedInAsCounselor}
           onClick={() => {
             void navigate(getUpdateEmailPath(), {
               state: { flow: AUTH_FLOW.UPDATE_EMAIL },
@@ -248,7 +248,7 @@ const EmailSection = () => {
           {t("accountSettings.changeEmail")}
         </Button>
       </div>
-      {!emailLocked && (
+      {!signedInAsCounselor && (
         <p className={settingsStyles.settingsText}>
           {renderInlineMarkup(t("accountSettings.changeEmailDescription"))}
         </p>
@@ -357,6 +357,7 @@ const HousingCounselorSection = ({ user, setUser }: SectionProps) => {
     handleSubmit,
     formState: { errors },
   } = useForm({ mode: "onTouched" })
+  const { signedInAsCounselor, counselorStatusKnown } = useSignedInAsHousingCounselor()
   const accessShared = !!user?.housingCounselingAgencyId
 
   const clearToasts = () => {
@@ -418,6 +419,8 @@ const HousingCounselorSection = ({ user, setUser }: SectionProps) => {
         setLoading(false)
       })
   }
+
+  if (!counselorStatusKnown || signedInAsCounselor) return null
 
   return (
     <>

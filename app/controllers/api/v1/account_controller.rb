@@ -16,6 +16,8 @@ class Api::V1::AccountController < ApiController
   before_action :reject_write_while_delegated,
                 only: %i[update create_profile update_housing_counselor]
   before_action :reject_housing_counselor_email_change, only: %i[update update_housing_counselor]
+  before_action :reject_housing_counselor_self_share, only: %i[update_housing_counselor]
+  before_action :reject_housing_counselor_agency_change, only: %i[update]
 
   def my_applications
     contact_id = effective_contact_id.presence
@@ -188,6 +190,32 @@ class Api::V1::AccountController < ApiController
     render json: { error: 'forbidden' }, status: :forbidden
   end
 
+  def reject_housing_counselor_agency_change
+    return unless hc_session_feature_enabled?
+    return unless changes_stored_agency?
+    return unless signed_in_as_housing_counselor?
+
+    render json: { error: 'forbidden' }, status: :forbidden
+  end
+
+  def changes_stored_agency?
+    return false unless account_params.key?(:housingCounselingAgencyId)
+    return false if current_user.salesforce_contact_id.blank?
+
+    account_params[:housingCounselingAgencyId].to_s != stored_contact_agency.to_s
+  end
+
+  def stored_contact_agency
+    stored_contact&.dig('housingCounselingAgencyId')
+  end
+
+  def reject_housing_counselor_self_share
+    return unless hc_session_feature_enabled?
+    return unless signed_in_as_housing_counselor?
+
+    render json: { error: 'forbidden' }, status: :forbidden
+  end
+
   # Every settings save sends the email, so only a value that differs from the stored
   # Salesforce email (the record this request overwrites) is a change. A blank value
   # counts, since it would clear the email.
@@ -199,7 +227,13 @@ class Api::V1::AccountController < ApiController
   end
 
   def stored_contact_email
-    Force::AccountService.get(current_user.salesforce_contact_id)&.dig('email')
+    stored_contact&.dig('email')
+  end
+
+  # The email and agency guards both compare against this record on every settings
+  # save, so it is fetched from Salesforce once per request.
+  def stored_contact
+    @stored_contact ||= Force::AccountService.get(current_user.salesforce_contact_id)
   end
 
   def signed_in_as_housing_counselor?
