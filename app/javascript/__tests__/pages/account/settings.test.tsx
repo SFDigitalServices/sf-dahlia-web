@@ -1115,6 +1115,13 @@ describe("<SettingsPage />", () => {
 
       expect(await screen.findByRole("button", { name: /share my account/i })).toBeInTheDocument()
     })
+
+    it("shows the share section to a counselor acting for an applicant", async () => {
+      await renderSettings({ isDelegated: true })
+
+      expect(await screen.findByRole("button", { name: /share my account/i })).toBeInTheDocument()
+      expect(statusRequested()).toBe(false)
+    })
   })
 
   describe("the Devise legacy sections", () => {
