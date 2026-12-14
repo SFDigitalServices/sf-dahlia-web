@@ -153,6 +153,7 @@ describe("<SignInFlow />", () => {
 
     expect(screen.getByRole("heading", { name: /^sign in$/i, level: 1 })).not.toBeNull()
     expect(screen.getByRole("group", { name: /email/i })).not.toBeNull()
+    expect(screen.getByRole("textbox", { name: /email/i })).not.toHaveFocus()
     expect(screen.getByRole("group", { name: /^password$/i })).not.toBeNull()
     expect(screen.getByRole("link", { name: /forgot password/i })).not.toBeNull()
     expect(screen.getByRole("button", { name: /^sign in$/i })).not.toBeNull()
@@ -299,9 +300,12 @@ describe("<SignInFlow />", () => {
     await renderAndLoadAsync(<SignIn assetPaths={{}} />)
     await switchToVerificationCodeView()
 
-    expect(
-      screen.getByText(/enter your email address and we'll send you a code to sign in/i)
-    ).not.toBeNull()
+    const email = screen.getByRole("textbox", { name: /email/i })
+    expect(email).toHaveFocus()
+    expect(email).toHaveAccessibleDescription(
+      /enter your email address and we'll send you a code to sign in/i
+    )
+    expect(email.closest("[aria-live]")).toBeNull()
     expect(screen.getByRole("button", { name: /^get a code$/i })).not.toBeNull()
     expect(screen.getByRole("button", { name: /sign in with a password instead/i })).not.toBeNull()
     expect(screen.queryByLabelText(/^password$/i)).toBeNull()
@@ -310,8 +314,13 @@ describe("<SignInFlow />", () => {
   it("returns to the password flow from the code sign in flow", async () => {
     await renderAndLoadAsync(<SignIn assetPaths={{}} />)
     const user = await switchToVerificationCodeView()
+    const instructions = screen.getByText(/we'll send you a code to sign in/i)
     await user.click(screen.getByRole("button", { name: /sign in with a password instead/i }))
 
+    const email = screen.getByRole("textbox", { name: /email/i })
+    expect(email).toHaveFocus()
+    expect(email).not.toHaveAccessibleDescription(/we'll send you a code to sign in/i)
+    expect(email.getAttribute("aria-describedby")?.split(/\s+/)).not.toContain(instructions.id)
     expect(screen.getByRole("group", { name: /^password$/i })).not.toBeNull()
     expect(screen.getByRole("button", { name: /^sign in$/i })).not.toBeNull()
     expect(screen.queryByRole("button", { name: /^get a code$/i })).toBeNull()
