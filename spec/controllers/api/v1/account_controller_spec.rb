@@ -744,6 +744,29 @@ RSpec.describe Api::V1::AccountController, type: :controller do
       end
     end
 
+    # DAH-4317: the self-share guard can't tell a counselor from an applicant without
+    # Salesforce, so a failed lookup refuses the share rather than letting it through.
+    # Given the housing counselor flag is on
+    #   And the Salesforce counselor lookup times out
+    # When a signed-in user shares their account with an agency
+    # Then it is refused with a gateway timeout, Salesforce is not updated, and no
+    #   access emails are sent
+    context 'when the housing counselor lookup times out' do
+      before do
+        allow(Force::HousingCounselorService).to receive(:housing_counselor?)
+          .and_raise(Faraday::TimeoutError)
+      end
+
+      it 'refuses the share and sends no access emails' do
+        put :update_housing_counselor, params: { contact: contact_params }
+
+        expect(response).to have_http_status(:gateway_timeout)
+        expect(Force::AccountService).not_to have_received(:create_or_update)
+        expect(DahliaBackend::MessageService)
+          .not_to have_received(:send_housing_counselor_access)
+      end
+    end
+
     context 'when Clerk session is missing' do
       before { allow(controller).to receive(:clerk).and_return(nil) }
 
