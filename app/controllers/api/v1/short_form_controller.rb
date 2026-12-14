@@ -147,12 +147,25 @@ class Api::V1::ShortFormController < ApiController
 
     # current user may be the applicant or a delegated housing counselor
     # we want a record of who deleted the application
-    result =
-      Force::ShortFormService.delete(params[:id], current_user.salesforce_contact_id)
+    begin
+      result =
+        Force::ShortFormService.delete(
+          params[:id],
+          current_user.salesforce_contact_id,
+        )
+    rescue StandardError => e
+      Rails.logger.error(
+        'ShortFormController#delete_application failed: ' \
+        "applicationId='#{params[:id]}', " \
+        "salesforceContactId='#{current_user.salesforce_contact_id}', " \
+        "error='#{e.class}: #{e.message}'",
+      )
+      raise
+    end
     Rails.logger.info(
       'ShortFormController#delete_application: ' \
       "applicationId='#{params[:id]}', " \
-      "salesforceContactId='#{current_user.salesforce_contact_id}'",
+      "#{current_user.salesforce_contact_id}",
     )
     render json: result
   end

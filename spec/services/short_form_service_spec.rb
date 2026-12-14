@@ -42,7 +42,7 @@ describe Force::ShortFormService do
       request = instance_double(Force::Request)
       allow(Force::Request).to receive(:new).and_return(request)
       expect(request).to receive(:delete)
-        .with('/shortForm/delete/app123?contactId=contact123')
+        .with('/shortForm/delete/app123', { contactId: 'contact123' })
         .and_return(success: true)
 
       result = Force::ShortFormService.delete('app123', 'contact123')

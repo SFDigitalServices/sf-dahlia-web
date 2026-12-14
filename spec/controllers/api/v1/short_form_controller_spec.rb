@@ -1209,8 +1209,27 @@ describe Api::V1::ShortFormController, type: :controller do
         delete :delete_application, params: { id: 'app123' }
 
         expect(Rails.logger).to have_received(:info).with(
-          "ShortFormController#delete_application: applicationId='app123', " \
-          "salesforceContactId='#{contact_id}'",
+          "ShortFormController#delete_application: applicationId='app123', #{contact_id}",
+        )
+      end
+
+      it 'logs a failed application deletion' do
+        allow(Force::ShortFormService).to receive(:delete)
+          .and_raise(StandardError, 'Salesforce delete failed')
+        allow(Rails.logger).to receive(:error)
+        allow(Rails.logger).to receive(:info)
+        allow(Sentry).to receive(:capture_exception)
+
+        delete :delete_application, params: { id: 'app123' }
+
+        expect(response).to have_http_status(:service_unavailable)
+        expect(Rails.logger).to have_received(:error).with(
+          "ShortFormController#delete_application failed: applicationId='app123', " \
+          "salesforceContactId='#{contact_id}', " \
+          "error='StandardError: Salesforce delete failed'",
+        )
+        expect(Rails.logger).not_to have_received(:info).with(
+          a_string_starting_with('ShortFormController#delete_application:'),
         )
       end
 
