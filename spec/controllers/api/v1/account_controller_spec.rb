@@ -702,7 +702,8 @@ RSpec.describe Api::V1::AccountController, type: :controller do
     end
 
     # DAH-4320: this action accepts the same contact fields as #update, so it must not
-    # become a way around the email rule.
+    # become a way around the email rule. Since DAH-4317 the self-share guard refuses
+    # every counselor request here, whatever email they send.
     # Given the housing counselor flag is on
     #   And a housing counselor signed in as themselves
     # When they send a different email with an agency-access change
@@ -854,6 +855,18 @@ RSpec.describe Api::V1::AccountController, type: :controller do
         agency_id: '123',
       )
       expect(Emailer).not_to have_received(:account_update)
+    end
+
+    # DAH-4317: the self-share guard refuses every counselor request here, so a share
+    # needs no stored-contact comparison.
+    # Given an applicant who is not a housing counselor (flag on)
+    # When they share their account with an agency
+    # Then the share succeeds without reading their stored contact from Salesforce
+    it 'shares without reading the stored contact' do
+      put :update_housing_counselor, params: { contact: contact_params }
+
+      expect(response).to have_http_status(:ok)
+      expect(Force::AccountService).not_to have_received(:get)
     end
 
     it 'revokes housing counselor access and sends the messaging service request' do

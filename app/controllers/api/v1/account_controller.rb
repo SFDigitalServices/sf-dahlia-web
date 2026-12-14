@@ -15,7 +15,7 @@ class Api::V1::AccountController < ApiController
   before_action :authenticate_user!, except: %i[confirm check_account]
   before_action :reject_write_while_delegated,
                 only: %i[update create_profile update_housing_counselor]
-  before_action :reject_housing_counselor_email_change, only: %i[update update_housing_counselor]
+  before_action :reject_housing_counselor_email_change, only: %i[update]
   before_action :reject_housing_counselor_self_share, only: %i[update_housing_counselor]
   before_action :reject_housing_counselor_agency_change, only: %i[update]
 
