@@ -1072,10 +1072,12 @@ describe("<SettingsPage />", () => {
       )
     })
 
-    it("shows the usual email section to a counselor acting for an applicant", async () => {
+    it("disables changing email for a counselor acting for an applicant", async () => {
       await renderSettings({ isDelegated: true })
 
-      expectUsualEmailSection()
+      expect(screen.getByRole("button", { name: /change email/i })).toBeDisabled()
+      expect(screen.queryByText(/as a housing counselor, you must/i)).not.toBeInTheDocument()
+      expect(screen.getByText(contactEmailNote)).toBeInTheDocument()
       expect(statusRequested()).toBe(false)
     })
 
@@ -1098,6 +1100,18 @@ describe("<SettingsPage />", () => {
 
       await waitFor(() => expect(statusRequested()).toBe(true))
       expectUsualEmailSection()
+    })
+    it("disables the account fields for a counselor acting for an applicant", async () => {
+      await renderSettings({ isDelegated: true })
+
+      expect(screen.getByRole("textbox", { name: /first name/i })).toBeDisabled()
+      expect(screen.getByRole("textbox", { name: /last name/i })).toBeDisabled()
+      expect(screen.getByRole("spinbutton", { name: /month/i })).toBeDisabled()
+      expect(screen.getByRole("spinbutton", { name: /day/i })).toBeDisabled()
+      expect(screen.getByRole("spinbutton", { name: /year/i })).toBeDisabled()
+      expect(screen.getByRole("button", { name: "Save name" })).toBeDisabled()
+      expect(screen.getByRole("button", { name: "Save date of birth" })).toBeDisabled()
+      expect(screen.getByRole("button", { name: "Change password" })).toBeDisabled()
     })
   })
 

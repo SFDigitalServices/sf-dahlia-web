@@ -186,7 +186,13 @@ const Contact = () => {
               )}
             </p>
           </Card.Section>
-          {profile && <ContactPhoneForm profile={profile} saveProfile={saveProfile} isDelegated />}
+          {profile && (
+            <ContactPhoneForm
+              profile={profile}
+              saveProfile={saveProfile}
+              isDelegated={isDelegated}
+            />
+          )}
           <Card.Footer className={styles.footer}>
             <Link href={getMyAccountPath()}>{t("accountLayout.contact.back")}</Link>
           </Card.Footer>
