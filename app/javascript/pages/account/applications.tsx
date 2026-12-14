@@ -18,7 +18,6 @@ import { getCurrentLanguage, renderInlineMarkup } from "../../util/languageUtil"
 import { deleteApplication, getApplications } from "../../api/authApiService"
 import { Application } from "../../api/types/rails/application/RailsApplication"
 import { isRental, isSale } from "../../util/listingUtil"
-import "./styles/my-applications.scss"
 import sharedStyles from "./shared-styles.module.scss"
 import { DoubleSubmittedModal } from "./components/DoubleSubmittedModal"
 import { AlreadySubmittedModal } from "./components/AlreadySubmittedModal"
@@ -28,7 +27,6 @@ import { useAuthSession } from "../../authentication/session/AuthSessionProvider
 import { bearerToken } from "../../authentication/session/authStatus"
 import { useFeatureFlag } from "../../hooks/useFeatureFlag"
 import { UNLEASH_FLAG } from "../../modules/constants"
-import { MyApplications } from "./my-applications"
 
 const noApplications = () => {
   return (
@@ -142,10 +140,6 @@ const determineApplicationItemList = (
       {generateApplicationList(saleApplications, handleDeleteApp)}
     </>
   )
-}
-
-interface ApplicationsProps {
-  assetPaths: unknown
 }
 
 const ApplicationsPage = () => {
@@ -267,18 +261,8 @@ const ApplicationsPage = () => {
   )
 }
 
-const Applications = (_props: ApplicationsProps) => {
-  const { unleashFlag: accountLayoutEnabled } = useFeatureFlag(UNLEASH_FLAG.ACCOUNTS_LAYOUT, false)
-
-  if (!accountLayoutEnabled) {
-    return <MyApplications />
-  }
-
-  return <ApplicationsPage />
-}
-
 export default withAppSetup(
-  withAuthentication(Applications, {
+  withAuthentication(ApplicationsPage, {
     redirectType: RedirectType.Applications,
     pageName: AppPages.Applications,
   }),

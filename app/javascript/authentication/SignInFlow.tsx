@@ -100,6 +100,14 @@ const SignInFlow = () => {
     setView(preferredSignInMethod === "emailCode" ? "verificationCode" : "password")
   }, [status, signInIsBusy, preferredSignInMethod, view])
 
+  // Toggling between code/password swaps out the toggle link, so move focus to the email field.
+  const focusEmailOnViewChangeRef = useRef(false)
+  useEffect(() => {
+    if (!focusEmailOnViewChangeRef.current) return
+    focusEmailOnViewChangeRef.current = false
+    document.querySelector<HTMLInputElement>("#email")?.focus()
+  }, [view])
+
   const alertRef = useRef<HTMLDivElement>(null)
   const {
     register,
@@ -281,6 +289,7 @@ const SignInFlow = () => {
     const searchParams = new URLSearchParams(search)
     searchParams.delete("err")
     setShowError(false)
+    focusEmailOnViewChangeRef.current = true
     setView("password")
     void navigate({ search: searchParams.toString() }, { replace: true, state: reactRouterState })
   }
@@ -304,7 +313,7 @@ const SignInFlow = () => {
           {t("createAccount.getCode")}
         </Button>
       </Form>
-      <Button variant="text" size="md" onClick={onSignInWithPasswordClick}>
+      <Button key="passwordInstead" variant="text" size="md" onClick={onSignInWithPasswordClick}>
         {t("signIn.passwordInstead")}
       </Button>
     </>
@@ -335,10 +344,12 @@ const SignInFlow = () => {
         </Button>
       </Form>
       <Button
+        key="oneTimeCode"
         variant="text"
         size="md"
         onClick={() => {
           setShowError(false)
+          focusEmailOnViewChangeRef.current = true
           setView("verificationCode")
         }}
       >
@@ -403,7 +414,7 @@ const SignInFlow = () => {
             </Alert>
           </div>
         )}
-        <LoadingState loading={!view}>
+        <LoadingState loading={!view} disableAriaLive>
           {view === "verificationCode" ? verificationCodeSection : passwordSection}
         </LoadingState>
       </Card.Section>

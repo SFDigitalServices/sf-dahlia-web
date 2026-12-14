@@ -1,25 +1,19 @@
 # Controller for the Account Information pages
 class AccountController < ApplicationController
   def account
-    render_account_page(new_layout: 'account', old_layout: 'my_account')
+    render_account_page('account')
   end
 
   def applications
-    render_account_page(new_layout: 'applications', old_layout: 'my_applications')
+    render_account_page('applications')
   end
 
   def settings
-    render_account_page(new_layout: 'settings', old_layout: 'account_settings')
+    render_account_page('settings')
   end
 
   def contact
-    unless new_account_layout?
-      redirect_to account_redirect_path
-      return
-    end
-
-    @account_information_props = react_app_props
-    render 'contact'
+    render_account_page('contact')
   end
 
   protected
@@ -30,16 +24,8 @@ class AccountController < ApplicationController
 
   private
 
-  def render_account_page(new_layout:, old_layout:)
+  def render_account_page(page)
     @account_information_props = react_app_props
-    render(new_account_layout? ? new_layout : old_layout)
-  end
-
-  def new_account_layout?
-    Rails.configuration.unleash.is_enabled?('temp.webapp.newAccountLayout')
-  end
-
-  def account_redirect_path
-    params[:lang].present? ? "/#{params[:lang]}/account" : '/account'
+    render page
   end
 end

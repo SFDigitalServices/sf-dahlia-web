@@ -348,6 +348,7 @@
   "createAccount.savePassword": "Guardar contraseña",
   "createAccount.sendAgain": "Enviarlo nuevamente",
   "createAccount.sendAgainIn": "Si es necesario, vuelva a enviarlo en %{smart_count} segundos |||| Si es necesario, vuelva a enviarlo en %{smart_count} segundos",
+  "createAccount.sendEmailAgain": "Enviar correo electrónico nuevamente",
   "createAccount.skipForNow": "Omitir por ahora",
   "createAccount.title.sentenceCase": "Crear una cuenta",
   "createAccount.weSentCodeTo": "Enviamos un código a:",

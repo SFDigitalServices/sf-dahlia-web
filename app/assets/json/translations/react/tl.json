@@ -348,6 +348,7 @@
   "createAccount.savePassword": "I-save ang password",
   "createAccount.sendAgain": "Muling ipadala",
   "createAccount.sendAgainIn": "Kung kailangan mong gawin ito, muling ipadala sa loob ng %{smart_count} segundo |||| Kung kailangan mong gawin ito, muling ipadala sa loob ng %{smart_count} segundo",
+  "createAccount.sendEmailAgain": "Magpadala muli ng email",
   "createAccount.skipForNow": "Lumaktaw muna sa ngayon",
   "createAccount.title.sentenceCase": "Gumawa ng account",
   "createAccount.weSentCodeTo": "Nagpadala kami ng code sa:",

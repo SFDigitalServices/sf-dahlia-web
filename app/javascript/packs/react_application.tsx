@@ -22,9 +22,6 @@ import InviteToPage from "../pages/inviteTo/invite-to"
 import AdditionalResources from "../pages/getAssistance/additional-resources"
 import Disclaimer from "../pages/getAssistance/disclaimer"
 import Privacy from "../pages/getAssistance/privacy"
-import MyApplications from "../pages/account/my-applications" // eslint-disable-line import/no-named-as-default
-import AccountSettings from "../pages/account/account-settings"
-import MyAccount from "../pages/account/my-account" // eslint-disable-line import/no-named-as-default
 import CreateAnAccount from "../pages/account/create-an-account"
 import EnterVerificationCode from "../pages/account/verification-code"
 import AddPassword from "../pages/account/add-password"
@@ -86,14 +83,11 @@ const PAGE_ROUTES = [
   [AddPassword, "/add-password"],
   // user account
   [Account, "/account"],
-  [MyAccount, "/my-account"], // TODO: DAH-4165 remove
-  [AccountSettings, "/account-settings"], // TODO: DAH-4165 remove
   [Settings, "/account/settings"],
   [ChangePassword, "/change-password"],
   [UpdateEmail, "/update-email"],
   [Contact, "/account/contact"],
   [Applications, "/account/applications"],
-  [MyApplications, "/my-applications"], // TODO: DAH-4165 remove
   [Reverification, "/reverification"],
 ] as const
 
