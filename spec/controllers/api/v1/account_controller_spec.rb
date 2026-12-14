@@ -514,6 +514,23 @@ RSpec.describe Api::V1::AccountController, type: :controller do
           expect(response).to have_http_status(:ok)
           expect(Force::AccountService).to have_received(:get).once
         end
+
+        # DAH-4317
+        # Given an applicant who is not a housing counselor
+        # When they save settings with a new email and a different agency
+        # Then Salesforce is asked whether they are a counselor once, not once per guard
+        it 'asks Salesforce whether they are a counselor once' do
+          put :update, params: {
+            contact: contact_params.merge(
+              email: 'new@example.com',
+              housingCounselingAgencyId: '456',
+            ),
+          }
+
+          expect(response).to have_http_status(:ok)
+          expect(Force::HousingCounselorService)
+            .to have_received(:housing_counselor?).once
+        end
       end
     end
 

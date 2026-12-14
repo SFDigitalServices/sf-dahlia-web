@@ -239,7 +239,10 @@ class Api::V1::AccountController < ApiController
   end
 
   def signed_in_as_housing_counselor?
-    Force::HousingCounselorService.housing_counselor?(current_user.salesforce_contact_id)
+    return @signed_in_as_housing_counselor if defined?(@signed_in_as_housing_counselor)
+
+    @signed_in_as_housing_counselor =
+      Force::HousingCounselorService.housing_counselor?(current_user.salesforce_contact_id)
   end
 
   def authenticate_user!(*)
