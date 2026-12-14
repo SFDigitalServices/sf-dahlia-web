@@ -153,6 +153,24 @@ describe("<UpdateEmail />", () => {
     })
   })
 
+  // Given a signed-in user whose profile request failed
+  // When they go straight to the update-email page
+  // Then the form stays hidden, because they could be a counselor acting for an applicant
+  it("does not show the form when the profile request fails", async () => {
+    setupUserContext({ loggedIn: true, hasProfile: false, profileMissing: false })
+    // setupUserContext replaces the useAuth mock, so restore a session that needs no reverification
+    ;(useAuth as jest.Mock).mockReturnValue({
+      isLoaded: true,
+      isSignedIn: true,
+      getToken: jest.fn().mockResolvedValue("clerk-session-token"),
+      has: jest.fn().mockReturnValue(true),
+    })
+    await renderPage()
+
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument()
+    expect(mockNavigate).not.toHaveBeenCalled()
+  })
+
   // Given the counselor check hasn't finished yet
   // When the page renders
   // Then the form stays hidden and nothing redirects until the answer is known

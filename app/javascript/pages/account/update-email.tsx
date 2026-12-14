@@ -140,8 +140,9 @@ const UpdateEmail = (_props: { assetPaths: unknown }) => {
   const { emailLocked, emailLockKnown } = useOwnEmailLockedForHousingCounselor()
   const { profile } = useContext(UserContext)
   // a delegated counselor is signed in to Clerk as themselves, so this would change their own
-  // login email, not the applicant's. Delegation needs the HC flag, and with it on
-  // emailLockKnown waits for the profile, so this is settled by then.
+  // login email, not the applicant's. emailLockKnown is also true when the profile fails to
+  // load, so require the profile itself before ruling out a delegated counselor.
+  const profileLoaded = Boolean(profile)
   const isDelegated = Boolean(profile?.isDelegated)
 
   useEffect(() => {
@@ -157,7 +158,7 @@ const UpdateEmail = (_props: { assetPaths: unknown }) => {
     }
     // Wait for the counselor check, so no code is requested and no reverification
     // happens before we know this user may change their email here.
-    if (!emailLockKnown) return
+    if (!emailLockKnown || !profileLoaded) return
     if (emailLocked || isDelegated) {
       void navigate(getMyAccountSettingsPath())
       return
@@ -176,6 +177,7 @@ const UpdateEmail = (_props: { assetPaths: unknown }) => {
     isAccountInitialized,
     emailLockKnown,
     emailLocked,
+    profileLoaded,
     isDelegated,
     needsReverification,
     redirectToReverification,
@@ -187,6 +189,7 @@ const UpdateEmail = (_props: { assetPaths: unknown }) => {
     isLoaded &&
     isSignedIn &&
     emailLockKnown &&
+    profileLoaded &&
     !emailLocked &&
     !isDelegated &&
     !needsReverification

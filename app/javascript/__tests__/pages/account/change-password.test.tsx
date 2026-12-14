@@ -202,4 +202,14 @@ describe("<ChangePassword />", () => {
     })
     expect(screen.queryByLabelText(/current password/i)).toBeNull()
   })
+
+  it("does not show the form when the profile request fails", async () => {
+    cleanup()
+    mockNavigate.mockClear()
+    setupUserContext({ loggedIn: true, hasProfile: false, profileMissing: false })
+    await renderAndLoadAsync(<ChangePassword assetPaths={{}} />)
+
+    expect(screen.queryByLabelText(/current password/i)).toBeNull()
+    expect(mockNavigate).not.toHaveBeenCalled()
+  })
 })

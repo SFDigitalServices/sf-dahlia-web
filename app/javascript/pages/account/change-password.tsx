@@ -91,9 +91,9 @@ const ChangePassword = (_props: { assetPaths: unknown }) => {
   const isSignedIn = status.kind === "signedIn"
   const { isAccountInitialized: userLoaded, hasPassword: userHasPassword } = useSignUpSession()
   const { unleashFlag: clerkEnabled, flagsReady } = useFeatureFlag(UNLEASH_FLAG.CLERK_AUTH, false)
-  const { profile, initialStateLoaded } = useContext(UserContext)
-  // UserProvider sets initialStateLoaded only when it gives up on a profile, so either means settled
-  const profileSettled = Boolean(profile) || Boolean(initialStateLoaded)
+  const { profile } = useContext(UserContext)
+  // without a profile (still loading, or failed to load) we can't rule out a delegated counselor
+  const profileLoaded = Boolean(profile)
   // a delegated counselor changes their own password from their own account, not while delegated
   const isDelegated = Boolean(profile?.isDelegated)
 
@@ -108,7 +108,7 @@ const ChangePassword = (_props: { assetPaths: unknown }) => {
       void navigate(getSignInPath())
       return
     }
-    if (!profileSettled) return
+    if (!profileLoaded) return
     if (isDelegated) {
       void navigate(getMyAccountSettingsPath(), { replace: true })
       return
@@ -124,14 +124,14 @@ const ChangePassword = (_props: { assetPaths: unknown }) => {
     isLoaded,
     isSignedIn,
     navigate,
-    profileSettled,
+    profileLoaded,
     isDelegated,
     userLoaded,
     userHasPassword,
   ])
 
   const ready =
-    flagsReady && clerkEnabled && isLoaded && isSignedIn && profileSettled && !isDelegated
+    flagsReady && clerkEnabled && isLoaded && isSignedIn && profileLoaded && !isDelegated
 
   if (!ready) {
     return null
