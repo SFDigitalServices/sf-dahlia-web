@@ -233,7 +233,9 @@ class Api::V1::AccountController < ApiController
   # The email and agency guards both compare against this record on every settings
   # save, so it is fetched from Salesforce once per request.
   def stored_contact
-    @stored_contact ||= Force::AccountService.get(current_user.salesforce_contact_id)
+    return @stored_contact if defined?(@stored_contact)
+
+    @stored_contact = Force::AccountService.get(current_user.salesforce_contact_id)
   end
 
   def signed_in_as_housing_counselor?
