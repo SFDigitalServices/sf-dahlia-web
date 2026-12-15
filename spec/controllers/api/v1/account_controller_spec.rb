@@ -216,6 +216,10 @@ RSpec.describe Api::V1::AccountController, type: :controller do
 
     before do
       allow(controller).to receive(:current_user).and_return(user)
+      allow(Force::AccountService).to receive(:get)
+        .and_return('email' => 'applicant@example.com')
+      allow(Force::HousingCounselorService).to receive(:housing_counselor?)
+        .and_return(false)
     end
 
     context 'when DOB is valid' do
@@ -352,6 +356,81 @@ RSpec.describe Api::V1::AccountController, type: :controller do
           expect(Force::AccountService).not_to have_received(:create_or_update)
         end
 
+        # Assumes Salesforce /Person blanks a field the request leaves out, so a
+        # missing email would clear the stored one.
+        # Given a housing counselor signed in as themselves
+        #   And their stored email is counselor@agency.example
+        # When they save settings without sending an email
+        # Then it is refused (403) and Salesforce is not updated
+        it 'refuses a save that leaves out the email' do
+          put :update, params: { contact: contact_params }
+
+          expect(response).to have_http_status(:forbidden)
+          expect(Force::AccountService).not_to have_received(:create_or_update)
+        end
+
+        # DAH-4317: every settings save also sends the agency, so #update must not
+        # become a way around the rule that a counselor can't share their own account.
+        context 'when their stored contact is shared with an agency' do
+          let(:stored_agency_id) { '123' }
+          let(:agency_change_params) do
+            contact_params.merge(email: stored_email, housingCounselingAgencyId: '456')
+          end
+
+          before do
+            allow(Force::AccountService).to receive(:get)
+              .with(contact_id)
+              .and_return(
+                'email' => stored_email,
+                'housingCounselingAgencyId' => stored_agency_id,
+              )
+          end
+
+          # Given the housing counselor flag is on
+          #   And a housing counselor signed in as themselves
+          #   And their stored contact has agency '123'
+          # When they save settings with agency '456' (email unchanged)
+          # Then it is refused (403) and Salesforce is not updated
+          it 'refuses an agency change and does not update Salesforce' do
+            put :update, params: { contact: agency_change_params }
+
+            expect(response).to have_http_status(:forbidden)
+            expect(Force::AccountService).not_to have_received(:create_or_update)
+          end
+
+          # Assumes Salesforce /Person blanks a field the request leaves out, so a
+          # missing agency would clear the stored one (an unshare).
+          # Given a housing counselor signed in as themselves
+          #   And their stored contact has agency '123'
+          # When they save settings without sending an agency (email unchanged)
+          # Then it is refused (403) and Salesforce is not updated
+          it 'refuses a save that leaves out the agency' do
+            put :update, params: { contact: contact_params.merge(email: stored_email) }
+
+            expect(response).to have_http_status(:forbidden)
+            expect(Force::AccountService).not_to have_received(:create_or_update)
+          end
+
+          # Given the housing counselor flag is on
+          #   And a housing counselor signed in as themselves
+          #   And their stored contact has agency '123'
+          # When they save their name, phone, or DOB (agency and email unchanged)
+          # Then the save succeeds, without asking Salesforce whether they are a counselor
+          it 'saves other settings when the agency is unchanged' do
+            put :update, params: {
+              contact: contact_params.merge(
+                email: stored_email,
+                housingCounselingAgencyId: stored_agency_id,
+              ),
+            }
+
+            expect(response).to have_http_status(:ok)
+            expect(Force::AccountService).to have_received(:create_or_update)
+            expect(Force::HousingCounselorService)
+              .not_to have_received(:housing_counselor?)
+          end
+        end
+
         # Fails closed through ApiController's catch-all: the save never happens.
         # The response body (error class and message) is the pre-existing
         # render_err behavior, tracked separately (DAH-4230 follow-up ticket 10).
@@ -405,6 +484,26 @@ RSpec.describe Api::V1::AccountController, type: :controller do
             expect(Force::HousingCounselorService)
               .not_to have_received(:housing_counselor?)
           end
+
+          # DAH-4317
+          # Given the housing counselor flag is off
+          #   And a housing counselor signed in as themselves
+          # When they save settings with a different agency
+          # Then it works as today, and no extra Salesforce lookup is made
+          it 'lets them change their agency without any extra lookup' do
+            put :update, params: {
+              contact: contact_params.merge(
+                email: stored_email,
+                housingCounselingAgencyId: '456',
+              ),
+            }
+
+            expect(response).to have_http_status(:ok)
+            expect(Force::AccountService).to have_received(:create_or_update)
+            expect(Force::AccountService).not_to have_received(:get)
+            expect(Force::HousingCounselorService)
+              .not_to have_received(:housing_counselor?)
+          end
         end
       end
 
@@ -427,6 +526,41 @@ RSpec.describe Api::V1::AccountController, type: :controller do
 
           expect(response).to have_http_status(:ok)
           expect(Force::AccountService).to have_received(:create_or_update)
+        end
+
+        # DAH-4317
+        # Given an applicant whose stored Salesforce contact comes back empty
+        # When they save settings with a new email and an agency
+        # Then the stored contact is read from Salesforce once, not once per guard
+        it 'reads an empty stored contact from Salesforce once' do
+          allow(Force::AccountService).to receive(:get).and_return(nil)
+
+          put :update, params: {
+            contact: contact_params.merge(
+              email: 'new@example.com',
+              housingCounselingAgencyId: '456',
+            ),
+          }
+
+          expect(response).to have_http_status(:ok)
+          expect(Force::AccountService).to have_received(:get).once
+        end
+
+        # DAH-4317
+        # Given an applicant who is not a housing counselor
+        # When they save settings with a new email and a different agency
+        # Then Salesforce is asked whether they are a counselor once, not once per guard
+        it 'asks Salesforce whether they are a counselor once' do
+          put :update, params: {
+            contact: contact_params.merge(
+              email: 'new@example.com',
+              housingCounselingAgencyId: '456',
+            ),
+          }
+
+          expect(response).to have_http_status(:ok)
+          expect(Force::HousingCounselorService)
+            .to have_received(:housing_counselor?).once
         end
       end
     end
@@ -599,7 +733,8 @@ RSpec.describe Api::V1::AccountController, type: :controller do
     end
 
     # DAH-4320: this action accepts the same contact fields as #update, so it must not
-    # become a way around the email rule.
+    # become a way around the email rule. Since DAH-4317 the self-share guard refuses
+    # every counselor request here, whatever email they send.
     # Given the housing counselor flag is on
     #   And a housing counselor signed in as themselves
     # When they send a different email with an agency-access change
@@ -616,6 +751,83 @@ RSpec.describe Api::V1::AccountController, type: :controller do
             params: { contact: contact_params.merge(email: 'personal@example.com') }
 
         expect(response).to have_http_status(:forbidden)
+        expect(Force::AccountService).not_to have_received(:create_or_update)
+        expect(DahliaBackend::MessageService)
+          .not_to have_received(:send_housing_counselor_access)
+      end
+    end
+
+    # DAH-4317: a counselor's own account can't be shared or unshared with an agency.
+    # Given the housing counselor flag is on
+    #   And a housing counselor signed in as themselves
+    # When they share their account with an agency (email unchanged)
+    # Then it is refused, Salesforce is not updated, and no access emails are sent
+    context 'when a housing counselor acting as themselves shares their account' do
+      before do
+        allow(Force::HousingCounselorService).to receive(:housing_counselor?)
+          .with(contact_id)
+          .and_return(true)
+      end
+
+      it 'refuses the share and sends no access emails' do
+        put :update_housing_counselor, params: { contact: contact_params }
+
+        expect(response).to have_http_status(:forbidden)
+        expect(Force::AccountService).not_to have_received(:create_or_update)
+        expect(DahliaBackend::MessageService)
+          .not_to have_received(:send_housing_counselor_access)
+      end
+
+      it 'refuses an unshare and sends no access emails' do
+        put :update_housing_counselor,
+            params: { contact: contact_params.merge(housingCounselingAgencyId: '') }
+
+        expect(response).to have_http_status(:forbidden)
+        expect(Force::AccountService).not_to have_received(:create_or_update)
+        expect(DahliaBackend::MessageService)
+          .not_to have_received(:send_housing_counselor_access)
+      end
+
+      context 'and the housing counselor flag is off' do
+        before do
+          allow(Rails.configuration.unleash).to receive(:is_enabled?)
+            .with(HousingCounselorSession::FEATURE_FLAG).and_return(false)
+        end
+
+        # Given the housing counselor flag is off
+        #   And a housing counselor signed in as themselves
+        # When they share their account with an agency
+        # Then it works as today, without asking Salesforce whether they are a counselor
+        it 'shares their account and sends the access email' do
+          put :update_housing_counselor, params: { contact: contact_params }
+
+          expect(response).to have_http_status(:ok)
+          expect(Force::AccountService).to have_received(:create_or_update)
+          expect(DahliaBackend::MessageService)
+            .to have_received(:send_housing_counselor_access)
+          expect(Force::HousingCounselorService)
+            .not_to have_received(:housing_counselor?)
+        end
+      end
+    end
+
+    # DAH-4317: the self-share guard can't tell a counselor from an applicant without
+    # Salesforce, so a failed lookup refuses the share rather than letting it through.
+    # Given the housing counselor flag is on
+    #   And the Salesforce counselor lookup times out
+    # When a signed-in user shares their account with an agency
+    # Then it is refused with a gateway timeout, Salesforce is not updated, and no
+    #   access emails are sent
+    context 'when the housing counselor lookup times out' do
+      before do
+        allow(Force::HousingCounselorService).to receive(:housing_counselor?)
+          .and_raise(Faraday::TimeoutError)
+      end
+
+      it 'refuses the share and sends no access emails' do
+        put :update_housing_counselor, params: { contact: contact_params }
+
+        expect(response).to have_http_status(:gateway_timeout)
         expect(Force::AccountService).not_to have_received(:create_or_update)
         expect(DahliaBackend::MessageService)
           .not_to have_received(:send_housing_counselor_access)
@@ -674,6 +886,18 @@ RSpec.describe Api::V1::AccountController, type: :controller do
         agency_id: '123',
       )
       expect(Emailer).not_to have_received(:account_update)
+    end
+
+    # DAH-4317: the self-share guard refuses every counselor request here, so a share
+    # needs no stored-contact comparison.
+    # Given an applicant who is not a housing counselor (flag on)
+    # When they share their account with an agency
+    # Then the share succeeds without reading their stored contact from Salesforce
+    it 'shares without reading the stored contact' do
+      put :update_housing_counselor, params: { contact: contact_params }
+
+      expect(response).to have_http_status(:ok)
+      expect(Force::AccountService).not_to have_received(:get)
     end
 
     it 'revokes housing counselor access and sends the messaging service request' do
