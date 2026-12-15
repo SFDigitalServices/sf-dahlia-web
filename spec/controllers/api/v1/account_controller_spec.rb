@@ -411,7 +411,8 @@ RSpec.describe Api::V1::AccountController, type: :controller do
 
             expect(response).to have_http_status(:ok)
             expect(Force::AccountService).to have_received(:create_or_update)
-            expect(Force::HousingCounselorService).not_to have_received(:housing_counselor?)
+            expect(Force::HousingCounselorService)
+              .not_to have_received(:housing_counselor?)
           end
         end
 
