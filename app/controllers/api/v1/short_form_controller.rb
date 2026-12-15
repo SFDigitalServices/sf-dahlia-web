@@ -145,7 +145,28 @@ class Api::V1::ShortFormController < ApiController
     return render_unauthorized_error unless user_can_access?(@application)
     return render_unauthorized_error unless draft?(@application)
 
-    result = Force::ShortFormService.delete(params[:id])
+    # current user may be the applicant or a delegated housing counselor
+    # we want a record of who deleted the application
+    begin
+      result =
+        Force::ShortFormService.delete(
+          params[:id],
+          current_user.salesforce_contact_id,
+        )
+    rescue StandardError => e
+      Rails.logger.error(
+        'ShortFormController#delete_application failed: ' \
+        "applicationId='#{params[:id]}', " \
+        "salesforceContactId='#{current_user.salesforce_contact_id}', " \
+        "error='#{e.class}: #{e.message}'",
+      )
+      raise
+    end
+    Rails.logger.info(
+      'ShortFormController#delete_application: ' \
+      "applicationId='#{params[:id]}', " \
+      "#{current_user.salesforce_contact_id}",
+    )
     render json: result
   end
 
@@ -214,7 +235,7 @@ class Api::V1::ShortFormController < ApiController
     end
 
     duplicate_draft_applications.each do |app|
-      Force::ShortFormService.delete(app['id'])
+      Force::ShortFormService.delete(app['id'], current_user.salesforce_contact_id)
     end
   end
 
@@ -434,6 +455,7 @@ class Api::V1::ShortFormController < ApiController
 
   def user_contact_id
     if current_user
+      # app_id is applicant contact id
       current_hc_session!&.dig(:app_id) || current_user.salesforce_contact_id
     elsif unconfirmed_user_with_temp_session_id
       @unconfirmed_user.salesforce_contact_id
