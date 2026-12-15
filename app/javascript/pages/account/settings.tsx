@@ -219,11 +219,10 @@ const HousingCounselorEmailMessage = () => (
   </Message>
 )
 
-const EmailSection = () => {
+const EmailSection = ({ signedInAsCounselor }: { signedInAsCounselor: boolean }) => {
   const navigate = useNavigate()
   const { user } = useSignUpSession()
   const loginEmail = user?.primaryEmailAddress?.emailAddress
-  const { signedInAsCounselor } = useSignedInAsHousingCounselor()
 
   return (
     <FormSection>
@@ -346,7 +345,12 @@ const PasswordSection = () => {
   )
 }
 
-const HousingCounselorSection = ({ user, setUser }: SectionProps) => {
+const HousingCounselorSection = ({
+  user,
+  setUser,
+  signedInAsCounselor,
+  counselorStatusSettled,
+}: SectionProps & { signedInAsCounselor: boolean; counselorStatusSettled: boolean }) => {
   const { saveProfile } = useContext(UserContext)
   const { getCredentials } = useAuthSession()
   const [loading, setLoading] = useState(false)
@@ -357,7 +361,6 @@ const HousingCounselorSection = ({ user, setUser }: SectionProps) => {
     handleSubmit,
     formState: { errors },
   } = useForm({ mode: "onTouched" })
-  const { signedInAsCounselor, counselorStatusSettled } = useSignedInAsHousingCounselor()
   const accessShared = !!user?.housingCounselingAgencyId
 
   const clearToasts = () => {
@@ -690,6 +693,7 @@ const AccountSettings = ({ profile }: { profile: User }) => {
     false
   )
   const showHousingCounselorSection = clerkEnabled && housingCounselorAccessEnabled
+  const { signedInAsCounselor, counselorStatusSettled } = useSignedInAsHousingCounselor()
   const [user, setUser] = useState(null)
   const [nameUpdateBanner, setNameUpdateBanner] = useState(false)
   const [nameSavedBanner, setNameSavedBanner] = useState(false)
@@ -777,10 +781,19 @@ const AccountSettings = ({ profile }: { profile: User }) => {
       )}
       <NameSection user={user} setUser={setUser} handleBanners={handleBanners} />
       <DateOfBirthSection user={user} setUser={setUser} />
-      {clerkEnabled ? <EmailSection /> : <EmailSectionDevise user={user} setUser={setUser} />}
+      {clerkEnabled ? (
+        <EmailSection signedInAsCounselor={signedInAsCounselor} />
+      ) : (
+        <EmailSectionDevise user={user} setUser={setUser} />
+      )}
       {clerkEnabled ? <PasswordSection /> : <PasswordSectionDevise user={user} setUser={setUser} />}
       {showHousingCounselorSection && user && (
-        <HousingCounselorSection user={user} setUser={setUser} />
+        <HousingCounselorSection
+          user={user}
+          setUser={setUser}
+          signedInAsCounselor={signedInAsCounselor}
+          counselorStatusSettled={counselorStatusSettled}
+        />
       )}
     </Card>
   )

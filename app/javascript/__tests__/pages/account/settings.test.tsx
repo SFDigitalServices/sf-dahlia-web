@@ -295,7 +295,7 @@ describe("<SettingsPage />", () => {
           await Promise.resolve()
         })
 
-        await waitFor(() => expect(tokenSpy).toHaveBeenCalledTimes(1))
+        await waitFor(() => expect(tokenSpy).toHaveBeenCalledTimes(2))
         expect(put).not.toHaveBeenCalled()
       })
 
@@ -308,7 +308,7 @@ describe("<SettingsPage />", () => {
           await Promise.resolve()
         })
 
-        await waitFor(() => expect(tokenSpy).toHaveBeenCalledTimes(1))
+        await waitFor(() => expect(tokenSpy).toHaveBeenCalledTimes(2))
         expect(put).not.toHaveBeenCalled()
       })
       it("does not update DOB when getting the token throws", async () => {
@@ -1073,6 +1073,16 @@ describe("<SettingsPage />", () => {
           headers: { Authorization: "Bearer clerk-session-token" },
         })
       )
+    })
+
+    it("asks for the counselor status once per page load", async () => {
+      await renderSettings({ isHousingCounselor: false })
+      await screen.findByRole("button", { name: /share my account/i })
+
+      const statusRequests = (get as jest.Mock).mock.calls.filter(
+        ([url]: [string]) => url === statusUrl
+      )
+      expect(statusRequests).toHaveLength(1)
     })
 
     it("shows the usual email section to a counselor acting for an applicant", async () => {
