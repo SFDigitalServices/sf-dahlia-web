@@ -86,7 +86,7 @@ describe("<UpdateEmail />", () => {
     ;(useFeatureFlag as jest.Mock).mockReturnValue({ flagsReady: true, unleashFlag: true })
     ;(useSignedInAsHousingCounselor as jest.Mock).mockReturnValue({
       signedInAsCounselor: false,
-      counselorStatusKnown: true,
+      counselorStatusSettled: true,
     })
     // Same object every call, so getToken keeps one identity across renders
     ;(useAuth as jest.Mock).mockReturnValue({
@@ -111,7 +111,7 @@ describe("<UpdateEmail />", () => {
     beforeEach(() => {
       ;(useSignedInAsHousingCounselor as jest.Mock).mockReturnValue({
         signedInAsCounselor: true,
-        counselorStatusKnown: true,
+        counselorStatusSettled: true,
       })
     })
 
@@ -137,7 +137,7 @@ describe("<UpdateEmail />", () => {
     beforeEach(() => {
       ;(useSignedInAsHousingCounselor as jest.Mock).mockReturnValue({
         signedInAsCounselor: false,
-        counselorStatusKnown: false,
+        counselorStatusSettled: false,
       })
     })
 

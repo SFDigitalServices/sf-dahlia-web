@@ -136,7 +136,7 @@ const UpdateEmail = (_props: { assetPaths: unknown }) => {
   const { needsReverification, redirectToReverification } = useReverificationRedirect(
     REVERIFICATION_FLOW.UPDATE_EMAIL
   )
-  const { signedInAsCounselor, counselorStatusKnown } = useSignedInAsHousingCounselor()
+  const { signedInAsCounselor, counselorStatusSettled } = useSignedInAsHousingCounselor()
 
   useEffect(() => {
     if (!flagsReady) return
@@ -151,7 +151,7 @@ const UpdateEmail = (_props: { assetPaths: unknown }) => {
     }
     // Wait for the counselor check, so no code is requested and no reverification
     // happens before we know this user may change their email here.
-    if (!counselorStatusKnown) return
+    if (!counselorStatusSettled) return
     if (signedInAsCounselor) {
       void navigate(getMyAccountSettingsPath())
       return
@@ -168,7 +168,7 @@ const UpdateEmail = (_props: { assetPaths: unknown }) => {
     isSignedIn,
     navigate,
     isAccountInitialized,
-    counselorStatusKnown,
+    counselorStatusSettled,
     signedInAsCounselor,
     needsReverification,
     redirectToReverification,
@@ -179,7 +179,7 @@ const UpdateEmail = (_props: { assetPaths: unknown }) => {
     clerkEnabled &&
     isLoaded &&
     isSignedIn &&
-    counselorStatusKnown &&
+    counselorStatusSettled &&
     !signedInAsCounselor &&
     !needsReverification
   if (!ready) {

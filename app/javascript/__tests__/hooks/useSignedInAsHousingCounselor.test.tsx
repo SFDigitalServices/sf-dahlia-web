@@ -13,9 +13,9 @@ jest.mock("../../authentication/session/AuthSessionProvider", () => ({
 }))
 jest.mock("../../api/authApiService", () => ({ getHousingCounselorStatus: jest.fn() }))
 
-const UNKNOWN = { signedInAsCounselor: false, counselorStatusKnown: false }
-const NOT_COUNSELOR = { signedInAsCounselor: false, counselorStatusKnown: true }
-const COUNSELOR = { signedInAsCounselor: true, counselorStatusKnown: true }
+const UNKNOWN = { signedInAsCounselor: false, counselorStatusSettled: false }
+const NOT_COUNSELOR = { signedInAsCounselor: false, counselorStatusSettled: true }
+const COUNSELOR = { signedInAsCounselor: true, counselorStatusSettled: true }
 
 const deferred = <T,>() => {
   let resolve!: (value: T) => void

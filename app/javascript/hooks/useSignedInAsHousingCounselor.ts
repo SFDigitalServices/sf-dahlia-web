@@ -6,10 +6,10 @@ import { bearerToken } from "../authentication/session/authStatus"
 import { UNLEASH_FLAG } from "../modules/constants"
 import { useFeatureFlag } from "./useFeatureFlag"
 
-export type CounselorStatus = { signedInAsCounselor: boolean; counselorStatusKnown: boolean }
+export type CounselorStatus = { signedInAsCounselor: boolean; counselorStatusSettled: boolean }
 
-const UNKNOWN: CounselorStatus = { signedInAsCounselor: false, counselorStatusKnown: false }
-const NOT_COUNSELOR: CounselorStatus = { signedInAsCounselor: false, counselorStatusKnown: true }
+const UNKNOWN: CounselorStatus = { signedInAsCounselor: false, counselorStatusSettled: false }
+const NOT_COUNSELOR: CounselorStatus = { signedInAsCounselor: false, counselorStatusSettled: true }
 
 type StatusConditions = {
   flagsReady: boolean
@@ -65,7 +65,7 @@ export const useSignedInAsHousingCounselor = (): CounselorStatus => {
       } catch {
         // An unknown status shows the usual sections; Rails still refuses the change.
       }
-      if (!superseded) setLookup({ signedInAsCounselor: isCounselor, counselorStatusKnown: true })
+      if (!superseded) setLookup({ signedInAsCounselor: isCounselor, counselorStatusSettled: true })
     })()
     return () => {
       superseded = true
