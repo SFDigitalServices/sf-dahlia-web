@@ -208,7 +208,7 @@
             "look_for_your_program_number": "請在 Plus Housing 寄來的電子郵件中尋找您的計畫編號。找不到編號？請寄送電子郵件至：{{emailLink}}。",
             "part_of_plus_housing_program": "Plus Housing 計畫成員",
             "plus_housing_program_number": "Plus Housing 計畫編號",
-            "subtitle": "<a href='{{plusHousingProgramUrl}}' target='_blank'>Plus Housing 計畫</a> 是專為愛滋病毒 (HIV) 感染者/愛滋病 (AIDS) 患者設立的。Plus Housing 計畫成員享有 {{buildingName}} 抽籤優先權。您需要提供 Plus Housing 計畫編號。",
+            "subtitle": "<a href='{{plusHousingProgramUrl}}' target='_blank'>Plus Housing 計畫</a>是專為愛滋病毒 (HIV) 感染者/愛滋病 (AIDS) 患者設立的一項計畫。Plus Housing 計畫參與者享有 {{buildingName}} 抽籤優先權。您需要提供 Plus Housing 計畫編號。",
             "title": "您是否是 Plus Housing 計畫的成員？"
         },
         "choose_applicant_details": {
@@ -1306,8 +1306,7 @@
             "my_favorites": "我的最愛",
             "rent": "租賃",
             "sign_in": "登入",
-            "sign_out": "登出",
-            "top_message_required_login": "從 {{date}} 起：您必須要有帳戶才能申請住房。如果您還沒有帳戶，請<a target='_self' href='{{link}}'>建立 DAHLIA 帳戶</a>。"
+            "sign_out": "登出"
         },
         "page_title": {
             "additional_resources": "更多住房機會",
