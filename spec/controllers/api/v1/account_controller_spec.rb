@@ -218,6 +218,8 @@ RSpec.describe Api::V1::AccountController, type: :controller do
       allow(controller).to receive(:current_user).and_return(user)
       allow(Force::AccountService).to receive(:get)
         .and_return('email' => 'applicant@example.com')
+      allow(Force::HousingCounselorService).to receive(:housing_counselor?)
+        .and_return(false)
     end
 
     context 'when DOB is valid' do
@@ -349,6 +351,19 @@ RSpec.describe Api::V1::AccountController, type: :controller do
         # Then it is refused like any other email change
         it 'refuses a blank email' do
           put :update, params: { contact: contact_params.merge(email: '') }
+
+          expect(response).to have_http_status(:forbidden)
+          expect(Force::AccountService).not_to have_received(:create_or_update)
+        end
+
+        # Assumes Salesforce /Person blanks a field the request leaves out, so a
+        # missing email would clear the stored one.
+        # Given a housing counselor signed in as themselves
+        #   And their stored email is counselor@agency.example
+        # When they save settings without sending an email
+        # Then it is refused (403) and Salesforce is not updated
+        it 'refuses a save that leaves out the email' do
+          put :update, params: { contact: contact_params }
 
           expect(response).to have_http_status(:forbidden)
           expect(Force::AccountService).not_to have_received(:create_or_update)

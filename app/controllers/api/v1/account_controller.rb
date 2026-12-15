@@ -217,11 +217,10 @@ class Api::V1::AccountController < ApiController
     render json: { error: 'forbidden' }, status: :forbidden
   end
 
-  # Every settings save sends the email, so only a value that differs from the stored
-  # Salesforce email (the record this request overwrites) is a change. A blank value
-  # counts, since it would clear the email.
+  # Only a value that differs from the stored Salesforce email (the record this request
+  # overwrites) is a change. A blank or missing email counts: Salesforce /Person blanks
+  # fields the request leaves out, so either would clear the stored email.
   def changes_stored_email?
-    return false unless account_params.key?(:email)
     return false if current_user.salesforce_contact_id.blank?
 
     !account_params[:email].to_s.casecmp?(stored_contact_email.to_s)
