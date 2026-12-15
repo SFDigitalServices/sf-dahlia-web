@@ -216,6 +216,8 @@ RSpec.describe Api::V1::AccountController, type: :controller do
 
     before do
       allow(controller).to receive(:current_user).and_return(user)
+      allow(Force::AccountService).to receive(:get)
+        .and_return('email' => 'applicant@example.com')
     end
 
     context 'when DOB is valid' do
@@ -376,6 +378,19 @@ RSpec.describe Api::V1::AccountController, type: :controller do
           # Then it is refused (403) and Salesforce is not updated
           it 'refuses an agency change and does not update Salesforce' do
             put :update, params: { contact: agency_change_params }
+
+            expect(response).to have_http_status(:forbidden)
+            expect(Force::AccountService).not_to have_received(:create_or_update)
+          end
+
+          # Assumes Salesforce /Person blanks a field the request leaves out, so a
+          # missing agency would clear the stored one (an unshare).
+          # Given a housing counselor signed in as themselves
+          #   And their stored contact has agency '123'
+          # When they save settings without sending an agency (email unchanged)
+          # Then it is refused (403) and Salesforce is not updated
+          it 'refuses a save that leaves out the agency' do
+            put :update, params: { contact: contact_params.merge(email: stored_email) }
 
             expect(response).to have_http_status(:forbidden)
             expect(Force::AccountService).not_to have_received(:create_or_update)

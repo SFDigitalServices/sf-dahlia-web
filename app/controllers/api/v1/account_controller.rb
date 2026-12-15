@@ -198,8 +198,9 @@ class Api::V1::AccountController < ApiController
     render json: { error: 'forbidden' }, status: :forbidden
   end
 
+  # A missing agency counts as blank: Salesforce /Person blanks fields the request
+  # leaves out, so leaving it out would clear a stored agency.
   def changes_stored_agency?
-    return false unless account_params.key?(:housingCounselingAgencyId)
     return false if current_user.salesforce_contact_id.blank?
 
     account_params[:housingCounselingAgencyId].to_s != stored_contact_agency.to_s
