@@ -207,7 +207,7 @@
             "look_for_your_program_number": "Hanapin ang iyong Program Number sa email na mula sa Plus Housing. Wala ka nito? Email {{emailLink}}.",
             "part_of_plus_housing_program": "Bahagi ng Plus Housing program",
             "plus_housing_program_number": "Plus Housing Program Number",
-            "subtitle": "Ang <a href='{{plusHousingProgramUrl}}' target='_blank'>Plus Housing program</a> ay para sa mga taong namumuhay na may HIV/AIDS. Nakakakuha ang mga kalahok ng Plus Housing ng priyoridad sa lottery para sa {{buildingName}}. Kailangan mo ang iyong Plus Housing Program Number.",
+            "subtitle": "Ang <a href='{{plusHousingProgramUrl}}' target='_blank'>Plus Housing program</a> ay para sa mga taong namumuhay na may HIV/AIDS. Nakakakuha ang mga kalahok ng Plus Housing ng priyoridad sa lottery para sa {{buildingName}}. Kailangan mo ang iyong Numero sa Plus Housing Program.",
             "title": "Ikaw ba ay bahagi ng Plus Housing program?"
         },
         "choose_applicant_details": {
@@ -1306,7 +1306,7 @@
             "rent": "Umupa",
             "sign_in": "Mag-sign In ",
             "sign_out": "Mag-sign Out ",
-            "top_message_required_login": "Simula {{date}}: Kailangan mo ng account upang mag-apply para sa pabahay. Kung wala ka pa nito, <a target='_self' href='{{link}}'>gumawa ng DAHLIA account</a>."
+            "topMessageRequiredLogin": "Simula {{date}}: Kailangan mo ng account upang mag-apply para sa pabahay. Kung wala ka pa nito, <a target='_self' href='{{link}}'>gumawa ng DAHLIA account</a>."
         },
         "page_title": {
             "additional_resources": "Iba pang mga Oportunidad para sa Pabahay",

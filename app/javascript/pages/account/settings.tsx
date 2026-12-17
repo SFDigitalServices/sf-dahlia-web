@@ -48,7 +48,7 @@ import { ErrorSummaryBanner } from "./components/ErrorSummaryBanner"
 import { ExpandedAccountAxiosError, getErrorMessage } from "./components/util"
 import { withAuthentication } from "../../authentication/withAuthentication"
 import { useFeatureFlag } from "../../hooks/useFeatureFlag"
-import { useOwnEmailLockedForHousingCounselor } from "../../hooks/useOwnEmailLockedForHousingCounselor"
+import { useSignedInAsHousingCounselor } from "../../hooks/useSignedInAsHousingCounselor"
 import { AUTH_FLOW, UNLEASH_FLAG } from "../../modules/constants"
 import settingsStyles from "./settings.module.scss"
 import { useLocation, useNavigate } from "react-router"
@@ -219,20 +219,19 @@ const HousingCounselorEmailMessage = () => (
   </Message>
 )
 
-const EmailSection = () => {
+const EmailSection = ({ signedInAsCounselor }: { signedInAsCounselor: boolean }) => {
   const navigate = useNavigate()
   const { user } = useSignUpSession()
   const { profile } = useContext(UserContext)
   // A delegated counselor is still signed in to Clerk as themselves, so show the
   // applicant's Salesforce email from the profile instead of the Clerk user's.
   const loginEmail = profile?.isDelegated ? profile.email : user?.primaryEmailAddress?.emailAddress
-  const { emailLocked } = useOwnEmailLockedForHousingCounselor()
 
   return (
     <FormSection>
       <Heading size="lg">{t("accountSettings.email.title")}</Heading>
       <p className={settingsStyles.settingsDescription}>{t("accountSettings.email.description")}</p>
-      {emailLocked && <HousingCounselorEmailMessage />}
+      {signedInAsCounselor && <HousingCounselorEmailMessage />}
       <div className={settingsStyles.settingsEmailFieldset}>
         <legend className={"fieldset-legend"}>{t("label.emailAddress")}</legend>
         <p>{loginEmail ?? null}</p>
@@ -243,7 +242,7 @@ const EmailSection = () => {
           variant="primary-outlined"
           // A delegated counselor is signed in to Clerk as themselves, so this would change
           // their own login email, not the applicant's.
-          disabled={emailLocked || Boolean(profile?.isDelegated)}
+          disabled={signedInAsCounselor || Boolean(profile?.isDelegated)}
           onClick={() => {
             void navigate(getUpdateEmailPath(), {
               state: { flow: AUTH_FLOW.UPDATE_EMAIL },
@@ -253,7 +252,7 @@ const EmailSection = () => {
           {t("accountSettings.changeEmail")}
         </Button>
       </div>
-      {!emailLocked && (
+      {!signedInAsCounselor && (
         <p className={settingsStyles.settingsText}>
           {renderInlineMarkup(t("accountSettings.changeEmailDescription"))}
         </p>
@@ -355,7 +354,12 @@ const PasswordSection = () => {
   )
 }
 
-const HousingCounselorSection = ({ user, setUser }: SectionProps) => {
+const HousingCounselorSection = ({
+  user,
+  setUser,
+  signedInAsCounselor,
+  counselorStatusSettled,
+}: SectionProps & { signedInAsCounselor: boolean; counselorStatusSettled: boolean }) => {
   const { saveProfile } = useContext(UserContext)
   const { getCredentials } = useAuthSession()
   const [loading, setLoading] = useState(false)
@@ -427,6 +431,8 @@ const HousingCounselorSection = ({ user, setUser }: SectionProps) => {
         setLoading(false)
       })
   }
+
+  if (!counselorStatusSettled || signedInAsCounselor) return null
 
   return (
     <>
@@ -696,6 +702,7 @@ const AccountSettings = ({ profile }: { profile: User }) => {
     false
   )
   const showHousingCounselorSection = clerkEnabled && housingCounselorAccessEnabled
+  const { signedInAsCounselor, counselorStatusSettled } = useSignedInAsHousingCounselor()
   const [user, setUser] = useState(null)
   const [nameUpdateBanner, setNameUpdateBanner] = useState(false)
   const [nameSavedBanner, setNameSavedBanner] = useState(false)
@@ -783,10 +790,19 @@ const AccountSettings = ({ profile }: { profile: User }) => {
       )}
       <NameSection user={user} setUser={setUser} handleBanners={handleBanners} />
       <DateOfBirthSection user={user} setUser={setUser} />
-      {clerkEnabled ? <EmailSection /> : <EmailSectionDevise user={user} setUser={setUser} />}
+      {clerkEnabled ? (
+        <EmailSection signedInAsCounselor={signedInAsCounselor} />
+      ) : (
+        <EmailSectionDevise user={user} setUser={setUser} />
+      )}
       {clerkEnabled ? <PasswordSection /> : <PasswordSectionDevise user={user} setUser={setUser} />}
       {showHousingCounselorSection && user && (
-        <HousingCounselorSection user={user} setUser={setUser} />
+        <HousingCounselorSection
+          user={user}
+          setUser={setUser}
+          signedInAsCounselor={signedInAsCounselor}
+          counselorStatusSettled={counselorStatusSettled}
+        />
       )}
     </Card>
   )
