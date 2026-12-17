@@ -1106,7 +1106,7 @@ describe("<SettingsPage />", () => {
       expectUsualEmailSection()
     })
     it("disables the account fields for a counselor acting for an applicant", async () => {
-      await renderSettings()
+      await renderSettings({ isDelegated: true })
 
       expect(screen.getByRole("textbox", { name: /first name/i })).toBeDisabled()
       expect(screen.getByRole("textbox", { name: /last name/i })).toBeDisabled()
