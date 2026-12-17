@@ -48,7 +48,7 @@ import { ErrorSummaryBanner } from "./components/ErrorSummaryBanner"
 import { ExpandedAccountAxiosError, getErrorMessage } from "./components/util"
 import { withAuthentication } from "../../authentication/withAuthentication"
 import { useFeatureFlag } from "../../hooks/useFeatureFlag"
-import { useOwnEmailLockedForHousingCounselor } from "../../hooks/useOwnEmailLockedForHousingCounselor"
+import { useSignedInAsHousingCounselor } from "../../hooks/useSignedInAsHousingCounselor"
 import { AUTH_FLOW, UNLEASH_FLAG } from "../../modules/constants"
 import settingsStyles from "./settings.module.scss"
 import { useLocation, useNavigate } from "react-router"
@@ -136,11 +136,11 @@ interface SectionProps {
   user: User
   setUser: React.Dispatch<User>
   handleBanners?: (banner: string) => void
-  disabled?: boolean
+  signedInAsCounselor?: boolean
 }
 
 // TODO: DAH-4262 Clean up Devise components when clerk flag is flipped on in prod
-const EmailSectionDevise = ({ user, setUser, disabled }: SectionProps) => {
+const EmailSectionDevise = ({ user, setUser, signedInAsCounselor }: SectionProps) => {
   const [loading, setLoading] = useState(false)
   const [emailUpdateBanner, setEmailUpdateBanner] = useState(false)
   const [emailBanner, setEmailBanner] = useState(false)
@@ -200,7 +200,7 @@ const EmailSectionDevise = ({ user, setUser, disabled }: SectionProps) => {
         onSubmit={handleSubmit(onSubmit)}
         loading={loading}
         submitLabel={t("accountSettings.saveEmailAddress")}
-        disabled={disabled}
+        disabled={signedInAsCounselor}
       >
         <EmailFieldset
           register={register}
@@ -223,17 +223,16 @@ const HousingCounselorEmailMessage = () => (
   </Message>
 )
 
-const EmailSection = ({ disabled = false }: { disabled?: boolean }) => {
+const EmailSection = ({ signedInAsCounselor }: { signedInAsCounselor: boolean }) => {
   const navigate = useNavigate()
   const { user } = useSignUpSession()
   const loginEmail = user?.primaryEmailAddress?.emailAddress
-  const { emailLocked } = useOwnEmailLockedForHousingCounselor()
 
   return (
     <FormSection>
       <Heading size="lg">{t("accountSettings.email.title")}</Heading>
       <p className={settingsStyles.settingsDescription}>{t("accountSettings.email.description")}</p>
-      {emailLocked && <HousingCounselorEmailMessage />}
+      {signedInAsCounselor && <HousingCounselorEmailMessage />}
       <div className={settingsStyles.settingsEmailFieldset}>
         <legend className={"fieldset-legend"}>{t("label.emailAddress")}</legend>
         <p>{loginEmail ?? null}</p>
@@ -242,7 +241,7 @@ const EmailSection = ({ disabled = false }: { disabled?: boolean }) => {
         <Button
           type="button"
           variant="primary-outlined"
-          disabled={disabled || emailLocked}
+          disabled={signedInAsCounselor}
           onClick={() => {
             void navigate(getUpdateEmailPath(), {
               state: { flow: AUTH_FLOW.UPDATE_EMAIL },
@@ -252,7 +251,7 @@ const EmailSection = ({ disabled = false }: { disabled?: boolean }) => {
           {t("accountSettings.changeEmail")}
         </Button>
       </div>
-      {!emailLocked && (
+      {!signedInAsCounselor && (
         <p className={settingsStyles.settingsText}>
           {renderInlineMarkup(t("accountSettings.changeEmailDescription"))}
         </p>
@@ -262,7 +261,7 @@ const EmailSection = ({ disabled = false }: { disabled?: boolean }) => {
 }
 
 // TODO: DAH-4262 Clean up Devise components when clerk flag is flipped on in prod
-const PasswordSectionDevise = ({ user, setUser, disabled }: SectionProps) => {
+const PasswordSectionDevise = ({ user, setUser, signedInAsCounselor }: SectionProps) => {
   const [loading, setLoading] = useState(false)
   const [passwordBanner, setPasswordBanner] = useState(false)
 
@@ -307,7 +306,7 @@ const PasswordSectionDevise = ({ user, setUser, disabled }: SectionProps) => {
         onSubmit={handleSubmit(onSubmit)}
         loading={loading}
         submitLabel={t("accountSettings.savePassword")}
-        disabled={disabled}
+        disabled={signedInAsCounselor}
       >
         <PasswordFieldset
           register={register}
@@ -322,7 +321,7 @@ const PasswordSectionDevise = ({ user, setUser, disabled }: SectionProps) => {
   )
 }
 
-const PasswordSection = ({ disabled = false }: { disabled?: boolean }) => {
+const PasswordSection = ({ signedInAsCounselor }: { signedInAsCounselor?: boolean }) => {
   const navigate = useNavigate()
   const { hasPassword: userHasPassword } = useSignUpSession()
 
@@ -338,7 +337,7 @@ const PasswordSection = ({ disabled = false }: { disabled?: boolean }) => {
         <Button
           type="button"
           variant="primary-outlined"
-          disabled={disabled}
+          disabled={signedInAsCounselor}
           onClick={() => {
             void navigate(userHasPassword ? getChangePasswordPath() : getAddPasswordPath(), {
               state: { accountSettingsFlow: true },
@@ -352,7 +351,12 @@ const PasswordSection = ({ disabled = false }: { disabled?: boolean }) => {
   )
 }
 
-const HousingCounselorSection = ({ user, setUser, disabled }: SectionProps) => {
+const HousingCounselorSection = ({
+  user,
+  setUser,
+  signedInAsCounselor,
+  counselorStatusSettled,
+}: SectionProps & { signedInAsCounselor: boolean; counselorStatusSettled: boolean }) => {
   const { saveProfile } = useContext(UserContext)
   const { getCredentials } = useAuthSession()
   const [loading, setLoading] = useState(false)
@@ -425,6 +429,8 @@ const HousingCounselorSection = ({ user, setUser, disabled }: SectionProps) => {
       })
   }
 
+  if (!counselorStatusSettled || signedInAsCounselor) return null
+
   return (
     <>
       {grantToast && (
@@ -457,7 +463,7 @@ const HousingCounselorSection = ({ user, setUser, disabled }: SectionProps) => {
             <Button
               type={accessShared ? "button" : "submit"}
               variant={accessShared ? "alert-outlined" : "primary-outlined"}
-              disabled={disabled || loading}
+              disabled={signedInAsCounselor || loading}
               onClick={accessShared ? onRevoke : undefined}
             >
               {accessShared
@@ -494,7 +500,7 @@ const updateNameOrDOB = async (
     })
 }
 
-const NameSection = ({ user, setUser, handleBanners, disabled }: SectionProps) => {
+const NameSection = ({ user, setUser, handleBanners, signedInAsCounselor }: SectionProps) => {
   const [loading, setLoading] = useState(false)
   const { saveProfile } = useContext(UserContext)
   const { getCredentials } = useAuthSession()
@@ -563,7 +569,7 @@ const NameSection = ({ user, setUser, handleBanners, disabled }: SectionProps) =
         onSubmit={handleSubmit(onSubmit)}
         loading={loading}
         submitLabel={t("accountSettings.saveName")}
-        disabled={disabled}
+        disabled={signedInAsCounselor}
       >
         <NameFieldset
           register={register}
@@ -572,14 +578,14 @@ const NameSection = ({ user, setUser, handleBanners, disabled }: SectionProps) =
           defaultMiddleName={user?.middleName ?? null}
           defaultLastName={user?.lastName ?? null}
           onChange={onChange}
-          disabled={disabled}
+          disabled={signedInAsCounselor}
         />
       </UpdateForm>
     </>
   )
 }
 
-const DateOfBirthSection = ({ user, setUser, disabled }: SectionProps) => {
+const DateOfBirthSection = ({ user, setUser, signedInAsCounselor }: SectionProps) => {
   const [loading, setLoading] = useState(false)
   const { saveProfile } = useContext(UserContext)
   const [dobUpdateBanner, setDOBUpdateBanner] = useState(false)
@@ -674,7 +680,7 @@ const DateOfBirthSection = ({ user, setUser, disabled }: SectionProps) => {
         loading={loading}
         submitLabel={t("accountSettings.saveDateOfBirth")}
         fullWidthDivider
-        disabled={disabled}
+        disabled={signedInAsCounselor}
       >
         <DOBFieldset
           required
@@ -683,7 +689,7 @@ const DateOfBirthSection = ({ user, setUser, disabled }: SectionProps) => {
           error={errors.dobObject}
           watch={watch}
           onChange={onChange}
-          disabled={disabled}
+          disabled={signedInAsCounselor}
         />
       </UpdateForm>
     </>
@@ -697,7 +703,7 @@ const AccountSettings = ({ profile }: { profile: User }) => {
     false
   )
   const showHousingCounselorSection = clerkEnabled && housingCounselorAccessEnabled
-  const isDelegated = profile?.isDelegated && housingCounselorAccessEnabled
+  const { signedInAsCounselor, counselorStatusSettled } = useSignedInAsHousingCounselor()
   const [user, setUser] = useState(null)
   const [nameUpdateBanner, setNameUpdateBanner] = useState(false)
   const [nameSavedBanner, setNameSavedBanner] = useState(false)
@@ -761,7 +767,9 @@ const AccountSettings = ({ profile }: { profile: User }) => {
         title={t("accountSettings.title.sentenceCase")}
         description={t("accountSettings.description")}
       />
-      {isDelegated && <Message>{t("accountLayout.contact.changeInfoHousingCounselor")}</Message>}
+      {signedInAsCounselor && (
+        <Message>{t("accountLayout.contact.changeInfoHousingCounselor")}</Message>
+      )}
       <Banner
         showBanner={nameUpdateBanner}
         message={t("accountSettings.update")}
@@ -788,21 +796,34 @@ const AccountSettings = ({ profile }: { profile: User }) => {
         user={user}
         setUser={setUser}
         handleBanners={handleBanners}
-        disabled={isDelegated}
+        signedInAsCounselor={signedInAsCounselor}
       />
-      <DateOfBirthSection user={user} setUser={setUser} disabled={isDelegated} />
+      <DateOfBirthSection user={user} setUser={setUser} signedInAsCounselor={signedInAsCounselor} />
       {clerkEnabled ? (
-        <EmailSection disabled={isDelegated} />
+        <EmailSection signedInAsCounselor={signedInAsCounselor} />
       ) : (
-        <EmailSectionDevise user={user} setUser={setUser} disabled={isDelegated} />
+        <EmailSectionDevise
+          user={user}
+          setUser={setUser}
+          signedInAsCounselor={signedInAsCounselor}
+        />
       )}
       {clerkEnabled ? (
-        <PasswordSection disabled={isDelegated} />
+        <PasswordSection signedInAsCounselor={signedInAsCounselor} />
       ) : (
-        <PasswordSectionDevise user={user} setUser={setUser} disabled={isDelegated} />
+        <PasswordSectionDevise
+          user={user}
+          setUser={setUser}
+          signedInAsCounselor={signedInAsCounselor}
+        />
       )}
       {showHousingCounselorSection && user && (
-        <HousingCounselorSection user={user} setUser={setUser} disabled={isDelegated} />
+        <HousingCounselorSection
+          user={user}
+          setUser={setUser}
+          signedInAsCounselor={signedInAsCounselor}
+          counselorStatusSettled={counselorStatusSettled}
+        />
       )}
     </Card>
   )
