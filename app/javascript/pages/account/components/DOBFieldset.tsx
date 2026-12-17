@@ -24,6 +24,7 @@ export interface DOBFieldProps {
   id?: string
   onChange?: () => void
   note?: React.ReactNode
+  disabled?: boolean
 }
 
 export const deduplicateDOBErrors = (
@@ -133,6 +134,7 @@ const DateField = ({
   register,
   watch,
   onChange,
+  disabled,
 }: {
   fieldKey: string
   defaultDOB: DOBFieldValues
@@ -141,6 +143,7 @@ const DateField = ({
   register: UseFormMethods["register"]
   watch: UseFormMethods["watch"]
   onChange?: () => void
+  disabled?: boolean
 }) => {
   const birthDay: string = watch("dobObject.birthDay") ?? defaultDOB?.birthDay
   const birthMonth: string = watch("dobObject.birthMonth") ?? defaultDOB?.birthMonth
@@ -193,11 +196,20 @@ const DateField = ({
       type="number"
       register={register}
       onChange={onChange}
+      disabled={disabled}
     />
   )
 }
 
-const DOBFields = ({ register, watch, required, defaultDOB, error, onChange }: DOBFieldProps) => {
+const DOBFields = ({
+  register,
+  watch,
+  required,
+  defaultDOB,
+  error,
+  onChange,
+  disabled,
+}: DOBFieldProps) => {
   const fieldKeys = ["birthMonth", "birthDay", "birthYear"]
   return (
     <>
@@ -211,6 +223,7 @@ const DOBFields = ({ register, watch, required, defaultDOB, error, onChange }: D
           watch={watch}
           required={required}
           onChange={onChange}
+          disabled={disabled}
         />
       ))}
     </>
@@ -225,6 +238,7 @@ const DOBFieldset = ({
   required,
   onChange,
   note,
+  disabled = false,
 }: DOBFieldProps) => {
   const hasError = !!error?.birthMonth || !!error?.birthDay || !!error?.birthYear
 
@@ -248,6 +262,7 @@ const DOBFieldset = ({
           error={error}
           required={required}
           onChange={onChange}
+          disabled={disabled}
         />
       </div>
 
