@@ -779,7 +779,9 @@ const AccountSettings = ({ profile }: { profile: User }) => {
         title={t("accountSettings.title.sentenceCase")}
         description={t("accountSettings.description")}
       />
-      {isDelegated && <Message>{t("accountLayout.contact.changeInfoHousingCounselor")}</Message>}
+      {isDelegated && (
+        <Message>{t("accountLayout.contact.changeInfoHousingCounselorSettings")}</Message>
+      )}
       <Banner
         showBanner={nameUpdateBanner}
         message={t("accountSettings.update")}
