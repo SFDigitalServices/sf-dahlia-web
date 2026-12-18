@@ -25,20 +25,24 @@ export interface ListingApplicationStaticData {
   seniorBuildingAgeRequirement?: SeniorBuildingAgeRequirement | undefined
 }
 
-interface ListingApplyFormProps {
+interface ListingApplyFormEngineProps {
   assetPaths: unknown
 }
 
-const ListingApplyForm = (_: ListingApplyFormProps) => {
+const ListingApplyFormEngine = (_: ListingApplyFormEngineProps) => {
   const { id: listingId } = useParams()
   const [listing, setListing] = useState<RailsListing>(null)
   const [preferences, setPreferences] = useState<RailsListingPreference[]>(null)
 
-  const { flagsReady, unleashFlag: formEngine } = useFeatureFlag(UNLEASH_FLAG.FORM_ENGINE, false)
+  const { flagsReady, unleashFlag: listingApplyRewrite } = useFeatureFlag(
+    UNLEASH_FLAG.LISTING_APPLY_REWRITE,
+    false
+  )
 
   useMemo(() => {
-    if (flagsReady && !formEngine) window.location.assign(`${getListingDetailPath()}/${listingId}`)
-  }, [flagsReady, formEngine, listingId])
+    if (flagsReady && !listingApplyRewrite)
+      window.location.assign(`${getListingDetailPath()}/${listingId}`)
+  }, [flagsReady, listingApplyRewrite, listingId])
 
   useEffect(() => {
     void getListing(listingId).then((listing: RailsListing) => {
@@ -58,7 +62,7 @@ const ListingApplyForm = (_: ListingApplyFormProps) => {
   return (
     <LoadingOverlay isLoading={!flagsReady || !listing || !preferences}>
       <Layout title={listing?.Name ? `${listing?.Name} Application` : null}>
-        {listing && preferences && formEngine && (
+        {listing && preferences && listingApplyRewrite && (
           <FormEngine
             sessionId={sessionId}
             staticData={{
@@ -75,4 +79,4 @@ const ListingApplyForm = (_: ListingApplyFormProps) => {
   )
 }
 
-export default withAppSetup(ListingApplyForm, { pageName: AppPages.ListingApplyForm })
+export default withAppSetup(ListingApplyFormEngine, { pageName: AppPages.ListingApplyFormEngine })

@@ -105,6 +105,7 @@ Rails.application.routes.draw do
   get '(:lang)/listings/:id/how-to-apply', to: redirect('%{lang}/listings/%{id}')
 
   get '(:lang)/listings/:id/apply/intro' => 'form#listing_apply_form', lang: /(en|es|zh|tl)/
+  get '(:lang)/listings/:id/apply-form-engine/intro' => 'form#listing_apply_form', lang: /(en|es|zh|tl)/
 
   get '(:lang)/sign-in' => 'auth#sign_in', lang: /(en|es|zh|tl)/
   get '(:lang)/sign-in/code' => 'auth#enter_verification_code', lang: /(en|es|zh|tl)/

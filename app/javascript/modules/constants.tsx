@@ -170,8 +170,8 @@ export const DIRECTORY_PAGE_HEADER = "page-header"
 export const UNLEASH_FLAG = {
   ACCOUNTS_LAYOUT: "temp.webapp.newAccountLayout",
   CLERK_AUTH: "temp.webapp.auth.clerk",
-  FORM_ENGINE: "perm.webapp.formEngine",
-  FORM_ENGINE_DEBUG: "perm.webapp.formEngine.debug",
+  LISTING_APPLY_REWRITE: "temp.webapp.listingApplyRewrite",
+  LISTING_APPLY_REWRITE_DEBUG: "temp.webapp.listingApplyRewriteDebug",
   HOUSING_COUNSELOR_ACCESS: "temp.all.housingCounselorAccess",
   REQUIRED_LOGINS: "temp.webapp.requiredLogins",
   REQUIRED_LOGINS_MESSAGE: "temp.webapp.requiredLoginsMessage",

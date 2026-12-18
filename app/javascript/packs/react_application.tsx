@@ -32,7 +32,8 @@ import AddProfile from "../pages/account/add-profile"
 import ChangePassword from "../pages/account/change-password"
 import ForgotPassword from "../pages/forgot-password"
 import ResetPassword from "../pages/reset-password"
-import ListingApplyForm from "../pages/form/listing-apply-form"
+import ApplyDefaultRentalListing from "../pages/apply/apply-default-rental-listing"
+import ListingApplyFormEngine from "../pages/form/listing-apply-form-engine"
 import Account from "../pages/account/account"
 import Applications from "../pages/account/applications"
 import Settings from "../pages/account/settings"
@@ -65,7 +66,8 @@ const PAGE_ROUTES = [
   [BuyDirectory, "/listings/for-sale"],
   [ListingDetail, "/listings/:id"],
   [HowToApply, "/listings/:id/how-to-apply"],
-  [ListingApplyForm, "/listings/:id/apply/intro"],
+  [ApplyDefaultRentalListing, "/listings/:id/apply/intro"],
+  [ListingApplyFormEngine, "/listings/:id/apply-form-engine/intro"],
   [HousingCounselors, "/housing-counselors"],
   [GetAssistance, "/get-assistance"],
   [DocumentChecklist, "/document-checklist"],
