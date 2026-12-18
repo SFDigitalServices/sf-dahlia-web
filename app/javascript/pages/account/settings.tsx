@@ -232,7 +232,10 @@ const EmailSection = ({
 }) => {
   const navigate = useNavigate()
   const { user } = useSignUpSession()
-  const loginEmail = user?.primaryEmailAddress?.emailAddress
+  const { profile } = useContext(UserContext)
+  // A delegated counselor is still signed in to Clerk as themselves, so show the
+  // applicant's Salesforce email from the profile instead of the Clerk user's.
+  const loginEmail = profile?.isDelegated ? profile.email : user?.primaryEmailAddress?.emailAddress
 
   return (
     <FormSection>

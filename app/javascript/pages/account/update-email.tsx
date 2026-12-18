@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/unbound-method */
-import React, { useEffect, useState } from "react"
+import React, { useContext, useEffect, useState } from "react"
+import UserContext from "../../authentication/context/UserContext"
 import withAppSetup from "../../layouts/withAppSetup"
 import {
   AppPages,
@@ -137,6 +138,12 @@ const UpdateEmail = (_props: { assetPaths: unknown }) => {
     REVERIFICATION_FLOW.UPDATE_EMAIL
   )
   const { signedInAsCounselor, counselorStatusSettled } = useSignedInAsHousingCounselor()
+  const { profile } = useContext(UserContext)
+  // a delegated counselor is signed in to Clerk as themselves, so this would change their own
+  // login email, not the applicant's. counselorStatusSettled is also true when the profile fails to
+  // load, so require the profile itself before ruling out a delegated counselor.
+  const profileLoaded = Boolean(profile)
+  const isDelegated = Boolean(profile?.isDelegated)
 
   useEffect(() => {
     if (!flagsReady) return
@@ -151,8 +158,8 @@ const UpdateEmail = (_props: { assetPaths: unknown }) => {
     }
     // Wait for the counselor check, so no code is requested and no reverification
     // happens before we know this user may change their email here.
-    if (!counselorStatusSettled) return
-    if (signedInAsCounselor) {
+    if (!counselorStatusSettled || !profileLoaded) return
+    if (signedInAsCounselor || isDelegated) {
       void navigate(getMyAccountSettingsPath())
       return
     }
@@ -170,6 +177,8 @@ const UpdateEmail = (_props: { assetPaths: unknown }) => {
     isAccountInitialized,
     counselorStatusSettled,
     signedInAsCounselor,
+    profileLoaded,
+    isDelegated,
     needsReverification,
     redirectToReverification,
   ])
@@ -180,7 +189,9 @@ const UpdateEmail = (_props: { assetPaths: unknown }) => {
     isLoaded &&
     isSignedIn &&
     counselorStatusSettled &&
+    profileLoaded &&
     !signedInAsCounselor &&
+    !isDelegated &&
     !needsReverification
   if (!ready) {
     return null

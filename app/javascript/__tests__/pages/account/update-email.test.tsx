@@ -15,7 +15,7 @@ import {
   getSignInPath,
   getUpdateEmailCodePath,
 } from "../../../util/routeUtil"
-import { setupUserContext } from "../../__util__/accountUtils"
+import { mockProfileStub, setupUserContext } from "../../__util__/accountUtils"
 import {
   mockWindowLocation,
   renderAndLoadAsync,
@@ -128,6 +128,47 @@ describe("<UpdateEmail />", () => {
       expect(screen.queryByRole("textbox")).not.toBeInTheDocument()
       expect(user.createEmailAddress).not.toHaveBeenCalled()
     })
+  })
+
+  // Given a housing counselor acting for an applicant (signed in to Clerk as themselves)
+  // When they go straight to the update-email page
+  // Then they are sent back to account settings, so they can't change their own login email
+  describe("when a housing counselor acting for an applicant opens the page", () => {
+    beforeEach(() => {
+      setupUserContext({ loggedIn: true, mockProfile: { ...mockProfileStub, isDelegated: true } })
+    })
+
+    it("sends them back to account settings", async () => {
+      await renderPage()
+
+      expect(mockNavigate).toHaveBeenCalledWith(getMyAccountSettingsPath())
+    })
+
+    it("does not show the form, so no verification code can be requested", async () => {
+      const user = makeUser()
+      await renderPage(user)
+
+      expect(screen.queryByRole("textbox")).not.toBeInTheDocument()
+      expect(user.createEmailAddress).not.toHaveBeenCalled()
+    })
+  })
+
+  // Given a signed-in user whose profile request failed
+  // When they go straight to the update-email page
+  // Then the form stays hidden, because they could be a counselor acting for an applicant
+  it("does not show the form when the profile request fails", async () => {
+    setupUserContext({ loggedIn: true, hasProfile: false, profileMissing: false })
+    // setupUserContext replaces the useAuth mock, so restore a session that needs no reverification
+    ;(useAuth as jest.Mock).mockReturnValue({
+      isLoaded: true,
+      isSignedIn: true,
+      getToken: jest.fn().mockResolvedValue("clerk-session-token"),
+      has: jest.fn().mockReturnValue(true),
+    })
+    await renderPage()
+
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument()
+    expect(mockNavigate).not.toHaveBeenCalled()
   })
 
   // Given the counselor check hasn't finished yet
