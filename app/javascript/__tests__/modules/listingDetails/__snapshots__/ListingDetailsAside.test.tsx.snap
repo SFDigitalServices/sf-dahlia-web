@@ -955,10 +955,24 @@ exports[`ListingDetailsAside renders ListingDetailsAside component sales 1`] = `
                 </p>
                 <a
                   class="button is-primary w-full transition"
-                  href="/listings/a0W0P00000GlKfBUAV/apply/intro"
+                  href="/listings/a0W0P00000GlKfBUAV/apply-welcome/intro"
                   tabindex="0"
                 >
                   Apply Online
+                </a>
+                <a
+                  class="button is-alert w-full mt-4 transition"
+                  href="/listings/a0W0P00000GlKfBUAV/apply/intro"
+                  tabindex="0"
+                >
+                  APPLY WITH ANGU-LATER
+                </a>
+                <a
+                  class="button is-alert w-full mt-4 transition"
+                  href="/listings/a0W0P00000GlKfBUAV/apply-form-engine/intro"
+                  tabindex="0"
+                >
+                  APPLY WITH FORM ENGINE
                 </a>
               </div>
             </section>
