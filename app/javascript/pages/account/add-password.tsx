@@ -186,6 +186,8 @@ const AddPassword = (_props: { assetPaths: unknown }) => {
   const { isAccountInitialized, hasPassword } = useSignUpSession()
   const { profile, initialStateLoaded } = useContext(UserContext)
   const { unleashFlag: clerkEnabled, flagsReady } = useFeatureFlag(UNLEASH_FLAG.CLERK_AUTH, false)
+  // a delegated counselor adds a password from their own account, not while delegated
+  const isDelegated = Boolean(profile?.isDelegated)
 
   useEffect(() => {
     if (!flagsReady) return
@@ -193,15 +195,27 @@ const AddPassword = (_props: { assetPaths: unknown }) => {
       void navigate(getSignInPath())
       return
     }
+    if (isDelegated) {
+      void navigate(getMyAccountSettingsPath(), { replace: true })
+      return
+    }
     if (requiresReverification) {
       redirectToReverification()
       return
     }
-  }, [flagsReady, clerkEnabled, navigate, requiresReverification, redirectToReverification])
+  }, [
+    flagsReady,
+    clerkEnabled,
+    isDelegated,
+    navigate,
+    requiresReverification,
+    redirectToReverification,
+  ])
 
   const ready =
     flagsReady &&
     clerkEnabled &&
+    !isDelegated &&
     !requiresReverification &&
     status.kind === "signedIn" &&
     isAccountInitialized &&

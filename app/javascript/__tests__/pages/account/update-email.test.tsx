@@ -6,7 +6,7 @@ import React from "react"
 import { useLocation, useNavigate } from "react-router"
 import { useSignUpSession } from "../../../authentication/session/useSignUpSession"
 import { useFeatureFlag } from "../../../hooks/useFeatureFlag"
-import { useOwnEmailLockedForHousingCounselor } from "../../../hooks/useOwnEmailLockedForHousingCounselor"
+import { useSignedInAsHousingCounselor } from "../../../hooks/useSignedInAsHousingCounselor"
 import { AUTH_FLOW } from "../../../modules/constants"
 import UpdateEmail from "../../../pages/account/update-email"
 import {
@@ -15,7 +15,7 @@ import {
   getSignInPath,
   getUpdateEmailCodePath,
 } from "../../../util/routeUtil"
-import { setupUserContext } from "../../__util__/accountUtils"
+import { mockProfileStub, setupUserContext } from "../../__util__/accountUtils"
 import {
   mockWindowLocation,
   renderAndLoadAsync,
@@ -46,8 +46,8 @@ jest.mock("../../../authentication/session/useSignUpSession", () => ({
   useSignUpSession: jest.fn(),
 }))
 
-jest.mock("../../../hooks/useOwnEmailLockedForHousingCounselor", () => ({
-  useOwnEmailLockedForHousingCounselor: jest.fn(),
+jest.mock("../../../hooks/useSignedInAsHousingCounselor", () => ({
+  useSignedInAsHousingCounselor: jest.fn(),
 }))
 
 const makeUser = (overrides = {}) => ({
@@ -84,9 +84,9 @@ describe("<UpdateEmail />", () => {
     ;(useNavigate as jest.Mock).mockReturnValue(mockNavigate)
     ;(useLocation as jest.Mock).mockReturnValue({ pathname: "/update-email", state: null })
     ;(useFeatureFlag as jest.Mock).mockReturnValue({ flagsReady: true, unleashFlag: true })
-    ;(useOwnEmailLockedForHousingCounselor as jest.Mock).mockReturnValue({
-      emailLocked: false,
-      emailLockKnown: true,
+    ;(useSignedInAsHousingCounselor as jest.Mock).mockReturnValue({
+      signedInAsCounselor: false,
+      counselorStatusSettled: true,
     })
     // Same object every call, so getToken keeps one identity across renders
     ;(useAuth as jest.Mock).mockReturnValue({
@@ -109,9 +109,9 @@ describe("<UpdateEmail />", () => {
   // Then they are sent back to account settings, and no verification code is sent
   describe("when a housing counselor signed in as themselves opens the page", () => {
     beforeEach(() => {
-      ;(useOwnEmailLockedForHousingCounselor as jest.Mock).mockReturnValue({
-        emailLocked: true,
-        emailLockKnown: true,
+      ;(useSignedInAsHousingCounselor as jest.Mock).mockReturnValue({
+        signedInAsCounselor: true,
+        counselorStatusSettled: true,
       })
     })
 
@@ -130,14 +130,55 @@ describe("<UpdateEmail />", () => {
     })
   })
 
+  // Given a housing counselor acting for an applicant (signed in to Clerk as themselves)
+  // When they go straight to the update-email page
+  // Then they are sent back to account settings, so they can't change their own login email
+  describe("when a housing counselor acting for an applicant opens the page", () => {
+    beforeEach(() => {
+      setupUserContext({ loggedIn: true, mockProfile: { ...mockProfileStub, isDelegated: true } })
+    })
+
+    it("sends them back to account settings", async () => {
+      await renderPage()
+
+      expect(mockNavigate).toHaveBeenCalledWith(getMyAccountSettingsPath())
+    })
+
+    it("does not show the form, so no verification code can be requested", async () => {
+      const user = makeUser()
+      await renderPage(user)
+
+      expect(screen.queryByRole("textbox")).not.toBeInTheDocument()
+      expect(user.createEmailAddress).not.toHaveBeenCalled()
+    })
+  })
+
+  // Given a signed-in user whose profile request failed
+  // When they go straight to the update-email page
+  // Then the form stays hidden, because they could be a counselor acting for an applicant
+  it("does not show the form when the profile request fails", async () => {
+    setupUserContext({ loggedIn: true, hasProfile: false, profileMissing: false })
+    // setupUserContext replaces the useAuth mock, so restore a session that needs no reverification
+    ;(useAuth as jest.Mock).mockReturnValue({
+      isLoaded: true,
+      isSignedIn: true,
+      getToken: jest.fn().mockResolvedValue("clerk-session-token"),
+      has: jest.fn().mockReturnValue(true),
+    })
+    await renderPage()
+
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument()
+    expect(mockNavigate).not.toHaveBeenCalled()
+  })
+
   // Given the counselor check hasn't finished yet
   // When the page renders
   // Then the form stays hidden and nothing redirects until the answer is known
   describe("while the housing counselor check is still loading", () => {
     beforeEach(() => {
-      ;(useOwnEmailLockedForHousingCounselor as jest.Mock).mockReturnValue({
-        emailLocked: false,
-        emailLockKnown: false,
+      ;(useSignedInAsHousingCounselor as jest.Mock).mockReturnValue({
+        signedInAsCounselor: false,
+        counselorStatusSettled: false,
       })
     })
 

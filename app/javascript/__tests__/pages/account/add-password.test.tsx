@@ -9,7 +9,7 @@ import {
   mockWindowLocation,
   restoreWindowLocation,
 } from "../../__util__/renderUtils"
-import { setupUserContext } from "../../__util__/accountUtils"
+import { mockProfileStub, setupUserContext } from "../../__util__/accountUtils"
 import { useFeatureFlag } from "../../../hooks/useFeatureFlag"
 import { AUTH_FLOW } from "../../../modules/constants"
 import { getReverificationPath } from "../../../util/routeUtil"
@@ -318,6 +318,18 @@ describe("<AddPassword />", () => {
       expect(screen.queryByText(/it's okay to skip this step/i)).toBeNull()
       expect(screen.queryByRole("heading", { name: /get help/i })).toBeNull()
       expect(screen.getByRole("button", { name: /cancel/i })).not.toBeNull()
+    })
+
+    it("redirects a counselor acting for an applicant to settings without showing the form", async () => {
+      cleanup()
+      mockNavigate.mockClear()
+      setupUserContext({ loggedIn: true, mockProfile: { ...mockProfileStub, isDelegated: true } })
+      await renderAndLoadAsync(<AddPassword assetPaths={{}} />)
+
+      await waitFor(() => {
+        expect(mockNavigate).toHaveBeenCalledWith("/account/settings", { replace: true })
+      })
+      expect(screen.queryByRole("heading", { name: /add a password/i, level: 1 })).toBeNull()
     })
 
     it("returns to settings when cancelled", async () => {

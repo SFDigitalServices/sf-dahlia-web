@@ -15,7 +15,9 @@ class Api::V1::AccountController < ApiController
   before_action :authenticate_user!, except: %i[confirm check_account]
   before_action :reject_write_while_delegated,
                 only: %i[update create_profile update_housing_counselor]
-  before_action :reject_housing_counselor_email_change, only: %i[update update_housing_counselor]
+  before_action :reject_housing_counselor_email_change, only: %i[update]
+  before_action :reject_housing_counselor_self_share, only: %i[update_housing_counselor]
+  before_action :reject_housing_counselor_agency_change, only: %i[update]
 
   def my_applications
     contact_id = effective_contact_id.presence
@@ -188,22 +190,61 @@ class Api::V1::AccountController < ApiController
     render json: { error: 'forbidden' }, status: :forbidden
   end
 
-  # Every settings save sends the email, so only a value that differs from the stored
-  # Salesforce email (the record this request overwrites) is a change. A blank value
-  # counts, since it would clear the email.
+  def reject_housing_counselor_agency_change
+    return unless hc_session_feature_enabled?
+    return unless changes_stored_agency?
+    return unless signed_in_as_housing_counselor?
+
+    render json: { error: 'forbidden' }, status: :forbidden
+  end
+
+  # A missing agency counts as blank: Salesforce /Person blanks fields the request
+  # leaves out, so leaving it out would clear a stored agency.
+  def changes_stored_agency?
+    return false if current_user.salesforce_contact_id.blank?
+
+    account_params[:housingCounselingAgencyId].to_s != stored_contact_agency.to_s
+  end
+
+  def stored_contact_agency
+    stored_contact&.dig('housingCounselingAgencyId')
+  end
+
+  def reject_housing_counselor_self_share
+    return unless hc_session_feature_enabled?
+    return unless signed_in_as_housing_counselor?
+
+    render json: { error: 'forbidden' }, status: :forbidden
+  end
+
+  # Only a value that differs from the stored Salesforce email (the record this request
+  # overwrites) is a change. A blank or missing email counts: Salesforce /Person blanks
+  # fields the request leaves out, so either would clear the stored email.
   def changes_stored_email?
-    return false unless account_params.key?(:email)
     return false if current_user.salesforce_contact_id.blank?
 
     !account_params[:email].to_s.casecmp?(stored_contact_email.to_s)
   end
 
   def stored_contact_email
-    Force::AccountService.get(current_user.salesforce_contact_id)&.dig('email')
+    stored_contact&.dig('email')
+  end
+
+  # The email and agency guards both compare against this record on every settings
+  # save, so it is fetched from Salesforce once per request.
+  def stored_contact
+    return @stored_contact if defined?(@stored_contact)
+
+    @stored_contact = Force::AccountService.get(current_user.salesforce_contact_id)
   end
 
   def signed_in_as_housing_counselor?
-    Force::HousingCounselorService.housing_counselor?(current_user.salesforce_contact_id)
+    return @signed_in_as_housing_counselor if defined?(@signed_in_as_housing_counselor)
+
+    @signed_in_as_housing_counselor =
+      Force::HousingCounselorService.housing_counselor?(
+        current_user.salesforce_contact_id,
+      )
   end
 
   def authenticate_user!(*)

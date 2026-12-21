@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/unbound-method */
-import React, { useEffect, useState } from "react"
+import React, { useContext, useEffect, useState } from "react"
+import UserContext from "../../authentication/context/UserContext"
 import withAppSetup from "../../layouts/withAppSetup"
 import {
   AppPages,
@@ -9,7 +10,7 @@ import {
 } from "../../util/routeUtil"
 import { useNavigate } from "react-router"
 import { useFeatureFlag } from "../../hooks/useFeatureFlag"
-import { useOwnEmailLockedForHousingCounselor } from "../../hooks/useOwnEmailLockedForHousingCounselor"
+import { useSignedInAsHousingCounselor } from "../../hooks/useSignedInAsHousingCounselor"
 import { AUTH_FLOW, UNLEASH_FLAG } from "../../modules/constants"
 import { useAuth } from "@clerk/react"
 import AuthLayout from "../../layouts/AuthLayout"
@@ -136,7 +137,13 @@ const UpdateEmail = (_props: { assetPaths: unknown }) => {
   const { needsReverification, redirectToReverification } = useReverificationRedirect(
     REVERIFICATION_FLOW.UPDATE_EMAIL
   )
-  const { emailLocked, emailLockKnown } = useOwnEmailLockedForHousingCounselor()
+  const { signedInAsCounselor, counselorStatusSettled } = useSignedInAsHousingCounselor()
+  const { profile } = useContext(UserContext)
+  // a delegated counselor is signed in to Clerk as themselves, so this would change their own
+  // login email, not the applicant's. counselorStatusSettled is also true when the profile fails to
+  // load, so require the profile itself before ruling out a delegated counselor.
+  const profileLoaded = Boolean(profile)
+  const isDelegated = Boolean(profile?.isDelegated)
 
   useEffect(() => {
     if (!flagsReady) return
@@ -151,8 +158,8 @@ const UpdateEmail = (_props: { assetPaths: unknown }) => {
     }
     // Wait for the counselor check, so no code is requested and no reverification
     // happens before we know this user may change their email here.
-    if (!emailLockKnown) return
-    if (emailLocked) {
+    if (!counselorStatusSettled || !profileLoaded) return
+    if (signedInAsCounselor || isDelegated) {
       void navigate(getMyAccountSettingsPath())
       return
     }
@@ -168,8 +175,10 @@ const UpdateEmail = (_props: { assetPaths: unknown }) => {
     isSignedIn,
     navigate,
     isAccountInitialized,
-    emailLockKnown,
-    emailLocked,
+    counselorStatusSettled,
+    signedInAsCounselor,
+    profileLoaded,
+    isDelegated,
     needsReverification,
     redirectToReverification,
   ])
@@ -179,8 +188,10 @@ const UpdateEmail = (_props: { assetPaths: unknown }) => {
     clerkEnabled &&
     isLoaded &&
     isSignedIn &&
-    emailLockKnown &&
-    !emailLocked &&
+    counselorStatusSettled &&
+    profileLoaded &&
+    !signedInAsCounselor &&
+    !isDelegated &&
     !needsReverification
   if (!ready) {
     return null
