@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/unbound-method */
 import React from "react"
-import { useNavigate } from "react-router"
+import { useLocation, useNavigate } from "react-router"
 import { Form, t } from "@bloom-housing/ui-components"
 import { Card, Heading, Button } from "@bloom-housing/ui-seeds"
 import { useForm } from "react-hook-form"
@@ -29,6 +29,8 @@ interface CreateAnAccountProps {
 
 const CreateAnAccountPage = () => {
   const navigate = useNavigate()
+  const { state: reactRouterState } = useLocation()
+  const returnUrl = reactRouterState?.returnUrl as string | undefined
   const { createAccount, isBusy } = useSignUpSession()
   const { sendEmailCode } = useSignInSession()
   const {
@@ -46,7 +48,11 @@ const CreateAnAccountPage = () => {
     }
 
     void navigate(getSignInCodePath(), {
-      state: { verificationCodeEmailAddress: email, flow: AUTH_FLOW.SIGN_IN },
+      state: {
+        verificationCodeEmailAddress: email,
+        flow: AUTH_FLOW.SIGN_IN,
+        ...(returnUrl && { returnUrl }),
+      },
     })
   }
 
@@ -62,7 +68,11 @@ const CreateAnAccountPage = () => {
     }
 
     void navigate(getVerificationCodePath(), {
-      state: { verificationCodeEmailAddress: email, flow: AUTH_FLOW.CREATE_ACCOUNT },
+      state: {
+        verificationCodeEmailAddress: email,
+        flow: AUTH_FLOW.CREATE_ACCOUNT,
+        ...(returnUrl && { returnUrl }),
+      },
     })
   }
 
@@ -94,7 +104,13 @@ const CreateAnAccountPage = () => {
         <Heading priority={2} size="lg" className={styles.alreadyHaveAccount}>
           {t("createAccount.alreadyHaveAccount")}
         </Heading>
-        <Button variant="primary-outlined" size="sm" href={getSignInPath()}>
+        <Button
+          variant="primary-outlined"
+          size="sm"
+          onClick={() => {
+            void navigate(getSignInPath(), { state: { ...(returnUrl && { returnUrl }) } })
+          }}
+        >
           {t("nav.signIn")}
         </Button>
       </Card.Section>

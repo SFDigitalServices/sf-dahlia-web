@@ -32,13 +32,14 @@ import { useAuth } from "@clerk/react"
 interface AddPasswordPageProps {
   flow: AUTH_FLOW
   isAccountSettingsFlow?: boolean
+  returnUrl?: string
 }
 
 interface AddPasswordFormValues {
   password: string
 }
 
-const AddPasswordPage = ({ flow, isAccountSettingsFlow }: AddPasswordPageProps) => {
+const AddPasswordPage = ({ flow, isAccountSettingsFlow, returnUrl }: AddPasswordPageProps) => {
   const navigate = useNavigate()
   const { submitNewPassword, activateSession, isResetAttemptStale } = useSignInSession()
   const { setPassword, isAccountInitialized } = useSignUpSession()
@@ -46,6 +47,10 @@ const AddPasswordPage = ({ flow, isAccountSettingsFlow }: AddPasswordPageProps) 
   const isForgotPasswordFlow = flow === AUTH_FLOW.FORGOT_PASSWORD
   const { redirectToReverification } = useReverificationRedirect(REVERIFICATION_FLOW.ADD_PASSWORD)
   const { has } = useAuth()
+
+  const goToAddProfile = () => {
+    void navigate(getAddProfilePath(), returnUrl ? { state: { returnUrl } } : undefined)
+  }
 
   const {
     register,
@@ -106,7 +111,7 @@ const AddPasswordPage = ({ flow, isAccountSettingsFlow }: AddPasswordPageProps) 
     if (isAccountSettingsFlow) {
       void navigate(getMyAccountSettingsPath(), { state: { passwordChanged: true } })
     } else {
-      void navigate(getAddProfilePath())
+      goToAddProfile()
     }
   }
 
@@ -140,14 +145,7 @@ const AddPasswordPage = ({ flow, isAccountSettingsFlow }: AddPasswordPageProps) 
                 : t("createAccount.savePassword")}
             </Button>
             {!isForgotPasswordFlow && !isAccountSettingsFlow && (
-              <Button
-                variant="primary-outlined"
-                size="sm"
-                type="button"
-                onClick={() => {
-                  void navigate(getAddProfilePath())
-                }}
-              >
+              <Button variant="primary-outlined" size="sm" type="button" onClick={goToAddProfile}>
                 {t("createAccount.skipForNow")}
               </Button>
             )}
@@ -227,7 +225,13 @@ const AddPassword = (_props: { assetPaths: unknown }) => {
     return null
   }
 
-  return <AddPasswordPage flow={flow} isAccountSettingsFlow={isAccountSettingsFlow} />
+  return (
+    <AddPasswordPage
+      flow={flow}
+      isAccountSettingsFlow={isAccountSettingsFlow}
+      returnUrl={state?.returnUrl}
+    />
+  )
 }
 
 export { AddPasswordPage }

@@ -161,8 +161,7 @@ describe("<SignInFlow />", () => {
     expect(screen.getByRole("heading", { name: /don't have an account\?/i })).not.toBeNull()
     expect(screen.getByText(/save your progress, apply faster next time/i)).not.toBeNull()
 
-    const createAccountLink = screen.getByRole("link", { name: /^create account$/i })
-    expect(createAccountLink.getAttribute("href")).toBe("/create-account")
+    expect(screen.getByRole("button", { name: /^create account$/i })).not.toBeNull()
 
     expect(screen.getByRole("heading", { name: /get help/i })).not.toBeNull()
     expect(
@@ -205,7 +204,17 @@ describe("<SignInFlow />", () => {
       await renderAndLoadAsync(<SignIn assetPaths={{}} />, undefined, applyEntry)
 
       expect(screen.queryByRole("link", { name: /continue without signing in/i })).toBeNull()
-      expect(screen.getByRole("link", { name: /^create account$/i })).not.toBeNull()
+      expect(screen.getByRole("button", { name: /^create account$/i })).not.toBeNull()
+    })
+
+    it("passes the application's returnUrl to the create account page", async () => {
+      await renderAndLoadAsync(<SignIn assetPaths={{}} />, undefined, applyEntry)
+
+      await userEvent.setup().click(screen.getByRole("button", { name: /^create account$/i }))
+
+      expect(mockNavigate).toHaveBeenCalledWith("/create-account", {
+        state: { returnUrl: "/listings/test/apply" },
+      })
     })
 
     // Given the required-login flag is off, the required-logins message flag is on,

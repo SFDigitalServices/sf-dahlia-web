@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/unbound-method */
 import React, { useContext, useEffect, useState } from "react"
-import { useNavigate } from "react-router"
+import { useLocation, useNavigate } from "react-router"
 import { Form, Icon, t } from "@bloom-housing/ui-components"
 import { Button, Card, Heading } from "@bloom-housing/ui-seeds"
 import { DeepMap, FieldError, FieldValues, useForm } from "react-hook-form"
@@ -45,6 +45,8 @@ const modifyErrors = (errors: DeepMap<FieldValues, FieldError>) => {
 
 const AddProfilePage = () => {
   const navigate = useNavigate()
+  const { state: reactRouterState } = useLocation()
+  const returnUrl = reactRouterState?.returnUrl as string | undefined
   const { getCredentials } = useAuthSession()
   const { saveProfile } = useContext(UserContext)
   const [submitting, setSubmitting] = useState(false)
@@ -80,7 +82,7 @@ const AddProfilePage = () => {
         await createProfile(contact, sessionToken)
         const profile = await getProfile({ clerkEnabled: true, sessionToken })
         saveProfile?.(profile)
-        void navigate(getMyAccountPath(), { state: { accountReady: true } })
+        void navigate(returnUrl ?? getMyAccountPath(), { state: { accountReady: true } })
       } catch (error) {
         console.error("Add profile error:", error)
         setError("firstName", { message: "name:server:generic", shouldFocus: true })
