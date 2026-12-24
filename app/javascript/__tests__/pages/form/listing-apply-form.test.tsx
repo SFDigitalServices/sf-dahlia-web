@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/unbound-method */
 import React from "react"
 import { useParams } from "react-router"
-import ListingApplyForm from "../../../pages/form/listing-apply-form"
+import ListingApplyFormEngine from "../../../pages/form/listing-apply-form-engine"
 import {
   renderAndLoadAsync,
   mockWindowLocation,
@@ -34,7 +34,7 @@ jest.mock("react-router", () => ({
 
 defineCryptoApi()
 
-describe("<ListingApplyForm />", () => {
+describe("<ListingApplyFormEngine />", () => {
   let originalLocation: Location
 
   beforeEach(() => {
@@ -52,7 +52,7 @@ describe("<ListingApplyForm />", () => {
     ;(useParams as jest.Mock).mockReturnValue({ id: listingId })
     const listingDetailsUrl = `${getListingDetailPath()}/${listingId}`
     axios.get.mockResolvedValue({ data: { listing: openRentalListing } })
-    await renderAndLoadAsync(<ListingApplyForm assetPaths={{}} />)
+    await renderAndLoadAsync(<ListingApplyFormEngine assetPaths={{}} />)
     expect(window.location.assign).toHaveBeenCalledWith(listingDetailsUrl)
   })
 })

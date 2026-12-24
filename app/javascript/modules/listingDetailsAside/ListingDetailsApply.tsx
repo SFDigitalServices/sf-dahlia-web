@@ -80,6 +80,24 @@ const ApplyButton = ({ href }: { href: string }) => (
   </LinkButton>
 )
 
+const ApplyButtonDev = ({
+  href,
+  buttonName,
+}: {
+  href: string
+  buttonName?: string
+  redButton?: boolean
+}) => (
+  <LinkButton
+    styleType={AppearanceStyleType.alert}
+    className={"w-full mt-4"}
+    transition={true}
+    href={href}
+  >
+    {buttonName}
+  </LinkButton>
+)
+
 const ApplyButtonWithLocationState = ({
   href,
   state,
@@ -124,17 +142,36 @@ const ClerkApplyOnlineButton = ({ applyLink }: { applyLink: string }) => {
  */
 const ApplyOnlineButton = ({ listingId }: { listingId: string }) => {
   const { unleashFlag: clerkEnabled, flagsReady } = useFeatureFlag(UNLEASH_FLAG.CLERK_AUTH, false)
-  const { unleashFlag: formEngine } = useFeatureFlag(UNLEASH_FLAG.FORM_ENGINE, false)
-  let applyLink = localizedPath(`listings/${listingId}/apply-welcome/intro`)
-  if (formEngine) {
-    applyLink = localizedPath(`listings/${listingId}/apply/intro`)
-  }
+  const { unleashFlag: listingApplyRewrite } = useFeatureFlag(
+    UNLEASH_FLAG.LISTING_APPLY_REWRITE,
+    false
+  )
+  const applyLinkAngular = localizedPath(`listings/${listingId}/apply-welcome/intro`)
+  const applyLinkReact = localizedPath(`listings/${listingId}/apply/intro`)
+  const applyLinkFormEngine = localizedPath(`listings/${listingId}/apply-form-engine/intro`)
+
+  const reactApplyButtons = (
+    <>
+      <ApplyButtonDev href={applyLinkReact} buttonName="APPLY WITH ANGU-LATER" />
+      <ApplyButtonDev href={applyLinkFormEngine} buttonName="APPLY WITH FORM ENGINE" />
+    </>
+  )
 
   if (flagsReady && clerkEnabled) {
-    return <ClerkApplyOnlineButton applyLink={applyLink} />
+    return (
+      <>
+        <ClerkApplyOnlineButton applyLink={applyLinkAngular} />
+        {listingApplyRewrite && reactApplyButtons}
+      </>
+    )
   }
 
-  return <ApplyButton href={applyLink} />
+  return (
+    <>
+      <ApplyButton href={applyLinkAngular} />
+      {flagsReady && listingApplyRewrite && reactApplyButtons}
+    </>
+  )
 }
 
 const habitatFulfillEligibilityRequirements = (buildingSelectionCriteriaUrl?: string) => {

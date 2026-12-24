@@ -19,6 +19,11 @@ declare module "react" {
   }
 }
 
+declare module "*.scss" {
+  const content: { [className: string]: string }
+  export default content
+}
+
 declare global {
   namespace JSX {
     type ElementType = React.JSX.ElementType
