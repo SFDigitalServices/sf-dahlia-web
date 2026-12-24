@@ -97,6 +97,44 @@ describe("<ApplyDefaultRentalListing />", () => {
     expect(screen.getByText(t("shortFormNav.review"))).not.toBeNull()
   })
 
+  it("keeps later sections unavailable when an uncompleted section fails validation", async () => {
+    ;(useParams as jest.Mock).mockReturnValue({ id: "a0123", step: "name" })
+    ;(useFeatureFlag as jest.Mock).mockReturnValue({
+      flagsReady: true,
+      unleashFlag: true,
+    })
+    const user = userEvent.setup()
+
+    await renderAndLoadAsync(<ApplyDefaultRentalListing assetPaths={{}} />)
+    await user.click(screen.getByRole("button", { name: t("t.next") }))
+
+    expect(screen.queryByRole("button", { name: t("shortFormNav.household") })).toBeNull()
+  })
+
+  it("makes later sections unavailable when a completed section becomes invalid", async () => {
+    ;(useParams as jest.Mock).mockReturnValue({
+      id: "a0123",
+      step: "alternate-contact-phone-address",
+    })
+    ;(useFeatureFlag as jest.Mock).mockReturnValue({
+      flagsReady: true,
+      unleashFlag: true,
+    })
+    const user = userEvent.setup()
+    const { rerender } = await renderAndLoadAsync(<ApplyDefaultRentalListing assetPaths={{}} />)
+
+    await user.click(screen.getByRole("button", { name: "Next" }))
+    ;(useParams as jest.Mock).mockReturnValue({ id: "a0123", step: "name" })
+    rerender(<ApplyDefaultRentalListing assetPaths={{}} />)
+
+    expect(screen.getByRole("button", { name: t("shortFormNav.household") })).not.toBeNull()
+
+    await user.click(screen.getByRole("button", { name: t("t.next") }))
+    await user.click(screen.getByRole("button", { name: t("t.next") }))
+
+    expect(screen.queryByRole("button", { name: t("shortFormNav.household") })).toBeNull()
+  })
+
   it("renders a placeholder for an additional configured step", async () => {
     ;(useParams as jest.Mock).mockReturnValue({ id: "a0123", step: "review-application" })
     ;(useFeatureFlag as jest.Mock).mockReturnValue({
