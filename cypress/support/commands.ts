@@ -10,16 +10,22 @@ Cypress.Commands.add("findAndClickMenuItem", (href: string) => {
     .click()
 })
 
-Cypress.Commands.add("signIn", (email: string = "test@test.com") => {
-  cy.intercept("/api/v1/auth/sign_in", userObjectGenerator({ email }))
-  cy.intercept("/api/v1/auth/validate_token", userObjectGenerator({ email }))
+Cypress.Commands.add(
+  "signIn",
+  (email: string = "test@test.com", userOverrides?: { phone?: string | null }) => {
+    cy.intercept("/api/v1/auth/sign_in", userObjectGenerator({ email, ...userOverrides }))
+    cy.intercept("/api/v1/auth/validate_token", userObjectGenerator({ email, ...userOverrides }))
 
-  cy.visit("/sign-in")
-  cy.contains("Sign in")
-  cy.get("input[name=email]").should("not.be.disabled").type("test@test.com")
-  cy.get("input[name=password]").should("not.be.disabled").type("password123")
-  cy.get("button[type=submit]").click()
-})
+    cy.visit("/sign-in")
+    cy.contains("Sign in")
+    cy.get("input[name=email]").should("not.be.disabled").type("test@test.com")
+    cy.get("input[name=password]").should("not.be.disabled").type("password123")
+    cy.get("button[type=submit]").click()
+
+    // Wait for the redirect after successful authentication
+    cy.url().should("not.include", "/sign-in")
+  }
+)
 
 Cypress.Commands.addQuery("isInViewport", () => {
   return (subject) => {

@@ -26,8 +26,8 @@ export const staticUserData = {
   race: null,
   primaryLanguage: null,
   preferenceAddressMatch: null,
-  phoneType: null,
-  phone: null,
+  phoneType: "Cell",
+  phone: "415-867-5309",
   pacificIslanderOther: null,
   otherLanguage: null,
   noPhone: null,
@@ -91,22 +91,25 @@ export const userObjectGenerator = ({
   firstName,
   lastName,
   DOB,
+  phone,
 }: {
   email?: string
   firstName?: string
   lastName?: string
   DOB?: string
+  phone?: string | null
 }) => {
   return {
     statusCode: 200,
     body: {
       data: {
+        ...staticUserData,
         email: email || staticUserData.email,
         uid: email || staticUserData.email,
         firstName: firstName || staticUserData.firstName,
         lastName: lastName || staticUserData.lastName,
         DOB: DOB || staticUserData.DOB,
-        ...staticUserData,
+        phone: phone !== undefined ? phone : staticUserData.phone,
       },
     },
     headers: generateHeaders(email || staticUserData.email),
