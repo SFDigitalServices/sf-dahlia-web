@@ -23,6 +23,7 @@ const ApplySectionEmail = () => {
       <legend className="legend-header">{t("label.applicantEmail")}</legend>
       <Field
         name={EMAIL_FIELD}
+        ariaLabel={t("label.applicantEmail")}
         register={register}
         disabled={noEmail}
         subNote={t("b2Contact.onlyUseYourEmail")}
