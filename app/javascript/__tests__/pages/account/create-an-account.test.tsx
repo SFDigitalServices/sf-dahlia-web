@@ -197,6 +197,20 @@ describe("<CreateAnAccount />", () => {
     })
   })
 
+  it.each([
+    ["with returnUrl", { returnUrl: "/listings/test/apply" }],
+    ["without returnUrl", {}],
+  ])("goes to the sign in page %s", async (_name, state) => {
+    cleanup()
+    await renderAndLoadAsync(<CreateAnAccount assetPaths={{}} />, undefined, [
+      { pathname: "/create-account", state },
+    ])
+
+    await userEvent.setup().click(screen.getByRole("button", { name: /^sign in$/i }))
+
+    expect(mockNavigate).toHaveBeenCalledWith("/sign-in", { state })
+  })
+
   it("logs an error when transfer sign-in creation fails", async () => {
     const consoleError = jest.spyOn(console, "error").mockImplementation(() => {})
     const signInCreateError = { errors: [{ code: "bad_request" }] }
