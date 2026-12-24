@@ -345,6 +345,50 @@ describe("<EnterVerificationCode />", () => {
     expect(document.querySelector("#code-error")).toBeEmptyDOMElement()
   })
 
+  it("keeps returnUrl when verifying the code or editing the email for create account", async () => {
+    cleanup()
+    const returnUrl = "/listings/test/apply"
+    ;(useLocation as jest.Mock).mockReturnValue({
+      pathname: "/create-account/code",
+      state: {
+        verificationCodeEmailAddress: "test@example.com",
+        flow: AUTH_FLOW.CREATE_ACCOUNT,
+        returnUrl,
+      },
+    })
+    mockSignUpResource.status = "complete"
+    await renderAndLoadAsync(<EnterVerificationCode assetPaths={{}} />)
+
+    fireEvent.click(screen.getByRole("button", { name: t("createAccount.editEmail") }))
+    expect(mockNavigate).toHaveBeenCalledWith("/create-account", { state: { returnUrl } })
+
+    await submitCode()
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith("/add-password", {
+        state: { flow: AUTH_FLOW.CREATE_ACCOUNT, returnUrl },
+      })
+    })
+  })
+
+  it("sends a signed-in user with a profile to returnUrl", async () => {
+    cleanup()
+    const returnUrl = "/listings/test/apply"
+    setupUserContext({ loggedIn: true })
+    ;(useLocation as jest.Mock).mockReturnValue({
+      pathname: "/create-account/code",
+      state: {
+        verificationCodeEmailAddress: "test@example.com",
+        flow: AUTH_FLOW.CREATE_ACCOUNT,
+        returnUrl,
+      },
+    })
+    await renderAndLoadAsync(<EnterVerificationCode assetPaths={{}} />)
+
+    expect(mockNavigate).toHaveBeenCalledWith(returnUrl, {
+      state: { flow: AUTH_FLOW.CREATE_ACCOUNT },
+    })
+  })
+
   it("does not create the account when the code is rejected", async () => {
     const consoleError = jest.spyOn(console, "error").mockImplementation(() => {})
     mockSignUpVerifyEmailCode.mockResolvedValue({

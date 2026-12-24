@@ -170,6 +170,47 @@ describe("<CreateAnAccount />", () => {
     })
   })
 
+  it.each([
+    ["a new account", undefined, "/create-account/code", AUTH_FLOW.CREATE_ACCOUNT],
+    ["an existing account", "form_identifier_exists", "/sign-in/code", AUTH_FLOW.SIGN_IN],
+  ])("passes returnUrl to the code page for %s", async (_name, errorCode, path, flow) => {
+    cleanup()
+    const returnUrl = "/listings/test/apply"
+    if (errorCode) {
+      mockSignUpCreate.mockResolvedValueOnce({ error: { errors: [{ code: errorCode }] } })
+    }
+    await renderAndLoadAsync(<CreateAnAccount assetPaths={{}} />, undefined, [
+      { pathname: "/create-account", state: { returnUrl } },
+    ])
+    const user = userEvent.setup()
+
+    await user.type(
+      within(screen.getByRole("group", { name: /email/i })).getByRole("textbox"),
+      "test@example.com"
+    )
+    await user.click(screen.getByRole("button", { name: /get a code/i }))
+
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith(path, {
+        state: { verificationCodeEmailAddress: "test@example.com", flow, returnUrl },
+      })
+    })
+  })
+
+  it.each([
+    ["with returnUrl", { returnUrl: "/listings/test/apply" }],
+    ["without returnUrl", {}],
+  ])("goes to the sign in page %s", async (_name, state) => {
+    cleanup()
+    await renderAndLoadAsync(<CreateAnAccount assetPaths={{}} />, undefined, [
+      { pathname: "/create-account", state },
+    ])
+
+    await userEvent.setup().click(screen.getByRole("button", { name: /^sign in$/i }))
+
+    expect(mockNavigate).toHaveBeenCalledWith("/sign-in", { state })
+  })
+
   it("logs an error when transfer sign-in creation fails", async () => {
     const consoleError = jest.spyOn(console, "error").mockImplementation(() => {})
     const signInCreateError = { errors: [{ code: "bad_request" }] }

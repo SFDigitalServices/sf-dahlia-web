@@ -117,7 +117,7 @@ describe("<AddPassword />", () => {
     await waitFor(() => {
       expect(mockUpdatePassword).toHaveBeenCalledWith({ newPassword: "abcd1234" })
     })
-    expect(mockNavigate).toHaveBeenCalledWith("/add-profile")
+    expect(mockNavigate).toHaveBeenCalledWith("/add-profile", undefined)
     expect(document.querySelector("#password-error")).toBeEmptyDOMElement()
   })
 
@@ -141,7 +141,28 @@ describe("<AddPassword />", () => {
     await user.click(screen.getByRole("button", { name: /skip for now/i }))
 
     expect(mockUpdatePassword).not.toHaveBeenCalled()
-    expect(mockNavigate).toHaveBeenCalledWith("/add-profile")
+    expect(mockNavigate).toHaveBeenCalledWith("/add-profile", undefined)
+  })
+
+  it.each(["save", "skip"])("passes returnUrl to add-profile on %s", async (action) => {
+    cleanup()
+    const returnUrl = "/listings/test/apply"
+    ;(useLocation as jest.Mock).mockReturnValue({
+      state: { flow: AUTH_FLOW.CREATE_ACCOUNT, returnUrl },
+    })
+    await renderAndLoadAsync(<AddPassword assetPaths={{}} />)
+    const user = userEvent.setup()
+
+    if (action === "save") {
+      await user.type(screen.getByTestId("password-field"), "abcd1234")
+      await user.click(screen.getByRole("button", { name: /save password/i }))
+    } else {
+      await user.click(screen.getByRole("button", { name: /skip for now/i }))
+    }
+
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith("/add-profile", { state: { returnUrl } })
+    })
   })
 
   it("shows an error when the password update fails", async () => {

@@ -85,7 +85,7 @@ const EnterVerificationCodePage = ({
   flow,
   housingCounselorToken,
   returnToAuthFlow,
-  returnUrl = getMyAccountPath(),
+  returnUrl,
 }: EnterVerificationCodePageProps & { housingCounselorToken?: string | null }) => {
   const navigate = useNavigate()
   const signInSession = useSignInSession()
@@ -138,7 +138,10 @@ const EnterVerificationCodePage = ({
       return
     }
 
-    await signUpSession.activateSession(getAddPasswordPath(), { flow: AUTH_FLOW.CREATE_ACCOUNT })
+    await signUpSession.activateSession(getAddPasswordPath(), {
+      flow: AUTH_FLOW.CREATE_ACCOUNT,
+      ...(returnUrl && { returnUrl }),
+    })
   }
 
   const isHousingCounselorAuthorized = async (delegateToken: string) => {
@@ -161,11 +164,11 @@ const EnterVerificationCodePage = ({
       return
     }
     if (await isHousingCounselorAuthorized(delegateToken)) {
-      enterDelegatedAccount(returnUrl)
+      enterDelegatedAccount(returnUrl ?? getMyAccountPath())
       return
     }
     // Keep the user signed in, but flag that they don't have access to this account.
-    void navigate(createPath(returnUrl, { hcAccess: "0" }))
+    void navigate(createPath(returnUrl ?? getMyAccountPath(), { hcAccess: "0" }))
   }
 
   const verifySignInCode = async (code: string) => {
@@ -192,7 +195,10 @@ const EnterVerificationCodePage = ({
     // their own account, never resuming a stale delegated session from
     // earlier in this browser.
     await clearHousingCounselorSession()
-    await signInSession.activateSession(returnUrl, AUTH_TOAST_TO_RENDER.SIGNED_IN)
+    await signInSession.activateSession(
+      returnUrl ?? getMyAccountPath(),
+      AUTH_TOAST_TO_RENDER.SIGNED_IN
+    )
   }
 
   const verifySignUpCode = async (code: string) => {
@@ -203,7 +209,10 @@ const EnterVerificationCodePage = ({
       return
     }
 
-    await signUpSession.activateSession(getAddPasswordPath(), { flow })
+    await signUpSession.activateSession(getAddPasswordPath(), {
+      flow,
+      ...(returnUrl && { returnUrl }),
+    })
   }
 
   const verifyForgotPasswordCode = async (code: string) => {
@@ -429,6 +438,10 @@ const EnterVerificationCodePage = ({
               size="sm"
               type="button"
               onClick={() => {
+                if (returnUrl) {
+                  void navigate(editEmailHref, { state: { returnUrl } })
+                  return
+                }
                 void navigate(
                   editEmailHref,
                   isUpdateEmailFlow(flow) ? { state: { flow } } : undefined
@@ -565,11 +578,18 @@ const EnterVerificationCode = (_props: { assetPaths: unknown }) => {
     }
     const arrivedSignedIn = initialSessionKind === "signedIn"
     if (!flowRequiresSignedInUser && arrivedSignedIn && isSignedIn && profile) {
-      void navigate(getMyAccountPath(), { state: { flow } })
+      void navigate((reactRouterState?.returnUrl as string | undefined) ?? getMyAccountPath(), {
+        state: { flow },
+      })
       return
     }
     if (!flowRequiresSignedInUser && arrivedSignedIn && isSignedIn && !profile) {
-      void navigate(getAddProfilePath(), { state: { flow } })
+      void navigate(getAddProfilePath(), {
+        state: {
+          flow,
+          ...(reactRouterState?.returnUrl && { returnUrl: reactRouterState.returnUrl }),
+        },
+      })
       return
     }
   }, [
@@ -585,6 +605,7 @@ const EnterVerificationCode = (_props: { assetPaths: unknown }) => {
     navigate,
     fallbackPath,
     flowRequiresSignedInUser,
+    reactRouterState?.returnUrl,
   ])
 
   const ready =

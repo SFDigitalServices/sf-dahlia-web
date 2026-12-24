@@ -4,7 +4,13 @@ import { isTokenValid, parseUrlParams } from "./token"
 import UserContext from "./context/UserContext"
 import { useAuthSession } from "./session/AuthSessionProvider"
 import { useSignUpSession } from "../authentication/session/useSignUpSession"
-import { AppPages, clerkRedirectManager, getLocalizedPath, RedirectType } from "../util/routeUtil"
+import {
+  AppPages,
+  clerkRedirectManager,
+  getLocalizedPath,
+  getMyAccountPath,
+  RedirectType,
+} from "../util/routeUtil"
 import { getCurrentLanguage } from "../util/languageUtil"
 import { useGTMDataLayer } from "../hooks/analytics/useGTMDataLayer"
 import { useFeatureFlag } from "../hooks/useFeatureFlag"
@@ -90,13 +96,25 @@ export const withAuthentication = <P extends object>(
     React.useLayoutEffect(() => {
       if (!redirectDecision?.redirectUrl) return
 
+      const requestedReturnUrl = reactRouterState?.returnUrl as string | undefined
+
+      if (pageName === AppPages.AddProfile && isSignedIn && requestedReturnUrl) {
+        void navigate(requestedReturnUrl, { state: { accountReady: true } })
+        return
+      }
+
+      const returnUrl =
+        redirectDecision.redirectUrl === getMyAccountPath()
+          ? undefined
+          : (requestedReturnUrl ?? redirectDecision.returnUrl)
+
       void navigate(redirectDecision.redirectUrl, {
         state: {
-          ...(redirectDecision.returnUrl && { returnUrl: redirectDecision.returnUrl }),
+          ...(returnUrl && { returnUrl }),
           ...(reactRouterState?.flow && { flow: reactRouterState.flow }),
         },
       })
-    }, [navigate, reactRouterState, redirectDecision])
+    }, [navigate, reactRouterState, redirectDecision, isSignedIn])
 
     if (!pageName) {
       throw new Error("wrapped component is missing pageName param for withAuthentication")
