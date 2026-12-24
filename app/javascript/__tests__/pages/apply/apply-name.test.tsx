@@ -24,7 +24,10 @@ describe("<ApplyStepName />", () => {
     await user.type(screen.getByLabelText(t("label.dobMonth")), "1")
     await user.type(screen.getByLabelText(t("label.dobDay")), "2")
     await user.type(screen.getByLabelText(t("label.dobYear")), "1990")
-    await user.type(screen.getByRole("textbox", { name: "" }), "jane@example.com")
+    await user.type(
+      screen.getByRole("textbox", { name: t("label.applicantEmail") }),
+      "jane@example.com"
+    )
     await user.click(screen.getByText(t("t.next")))
 
     expect(onNext).toHaveBeenCalledWith(

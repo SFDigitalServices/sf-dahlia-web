@@ -56,13 +56,13 @@ describe("<ApplyDebug />", () => {
   it("shows and hides listing data", async () => {
     const user = userEvent.setup()
     render(<ApplyDebug {...props} />)
-    const listingData = new RegExp(`"listingID": "${openRentalListing.listingID}"`)
+    const listingData = `"listingID": "${openRentalListing.listingID}"`
 
     await user.click(screen.getByRole("button", { name: /show listing data/i }))
-    expect(screen.getByText(listingData)).not.toBeNull()
+    expect(screen.getByText(listingData, { exact: false })).not.toBeNull()
 
     await user.click(screen.getByRole("button", { name: /hide listing data/i }))
-    expect(screen.queryByText(listingData)).toBeNull()
+    expect(screen.queryByText(listingData, { exact: false })).toBeNull()
   })
 
   it("links to the equivalent legacy Angular form", () => {
