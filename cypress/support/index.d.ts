@@ -7,7 +7,7 @@ declare global {
     interface Chainable {
       findAndClickMenuItem(href: string): Chainable<any>
 
-      signIn(email?: string): Chainable<any>
+      signIn(email?: string, userOverrides?: { phone?: string | null }): Chainable<any>
 
       isInViewport(): Chainable<any>
     }
