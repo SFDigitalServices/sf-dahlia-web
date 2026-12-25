@@ -118,7 +118,7 @@ export const userObjectGenerator = ({
 
 export const interceptUnleashFlags = () => {
   const toggleOffNames = new Set(["temp.all.housingCounselorAccess", "temp.webapp.auth.clerk"])
-  const toggleOnNames = new Set([""])
+  const toggleOnNames = new Set<string>()
   cy.intercept(
     {
       method: "GET",
@@ -131,6 +131,9 @@ export const interceptUnleashFlags = () => {
         return
       }
       request.continue((response) => {
+        if (!response.body || !response.body.toggles) {
+          return
+        }
         const interceptedToggles: IToggle[] = []
         const existingToggleNames = new Set(
           response.body.toggles.map((toggle: IToggle) => toggle.name) as string[]
@@ -153,5 +156,5 @@ export const interceptUnleashFlags = () => {
         response.body.toggles = interceptedToggles
       })
     }
-  )
+  ).as("unleashFlags")
 }
