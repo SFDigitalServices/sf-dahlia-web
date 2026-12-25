@@ -43,9 +43,13 @@ describe("Accounts Overview", () => {
     cy.contains("button", "Save phone number").click()
     cy.contains("Enter a 10-digit phone number").should("be.visible")
 
-    cy.intercept("/api/v1/account/update", { contact: staticUserData })
+    cy.intercept("PUT", "/api/v1/account/update", (request) => {
+      expect(request.body.contact.phone).to.eq("415-111-2222")
+      request.reply({ contact: { ...staticUserData, phone: "415-111-2222" } })
+    }).as("updatePhone")
     cy.get("input#phone").clear().type("4151112222")
     cy.contains("button", "Save phone number").click()
+    cy.wait("@updatePhone")
     cy.contains("Phone number updated").should("be.visible")
 
     cy.get("#noPhone").check()
