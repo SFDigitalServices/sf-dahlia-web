@@ -7529,7 +7529,7 @@ grunt-exec@3.0.0:
 
 "grunt-json-remove-fields@https://github.com/SFDigitalServices/grunt-json-remove-fields#4f9ef75":
   version "0.1.2"
-  resolved "git+ssh://git@github.com/SFDigitalServices/grunt-json-remove-fields.git#4f9ef75865cc0ff5fbf7fc55037d19e4f4edda62"
+  resolved "https://git@github.com/SFDigitalServices/grunt-json-remove-fields.git#4f9ef75865cc0ff5fbf7fc55037d19e4f4edda62"
 
 grunt-known-options@~2.0.0:
   version "2.0.0"
