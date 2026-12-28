@@ -173,6 +173,21 @@ describe("<AddProfile />", () => {
     expect(mockNavigate).toHaveBeenCalledWith("/account", { state: { accountReady: true } })
   })
 
+  it("returns to the application after creating a profile", async () => {
+    cleanup()
+    const returnUrl = "/listings/test/apply"
+    await renderAndLoadAsync(<AddProfile assetPaths={{}} />, undefined, [
+      { pathname: "/add-profile", state: { returnUrl } },
+    ])
+
+    await fillAddProfileForm(defaultFormValues)
+    await userEvent.setup().click(screen.getByRole("button", { name: /finish/i }))
+
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith(returnUrl, { state: { accountReady: true } })
+    })
+  })
+
   it("shows validation errors for name fields", async () => {
     const user = userEvent.setup()
     const firstName = screen.getByRole("textbox", { name: /first name/i })

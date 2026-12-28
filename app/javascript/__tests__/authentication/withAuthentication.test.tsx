@@ -11,6 +11,7 @@ import {
   AppPages,
   clerkRedirectManager,
   getLocalizedPath,
+  getMyAccountPath,
   RedirectType,
 } from "../../util/routeUtil"
 import { getCurrentLanguage } from "../../util/languageUtil"
@@ -351,6 +352,45 @@ describe("withAuthentication", () => {
       })
       expect(mockNavigate).toHaveBeenCalledWith("/add-profile", {
         state: { returnUrl: "/account", flow: "createAccount" },
+      })
+    })
+
+    it.each([
+      [AppPages.AddProfile, "/listings/test/apply", { accountReady: true }],
+      [AppPages.AddPassword, "/account", {}],
+    ])("redirects %s to %s once there is a profile", (pageName, path, state) => {
+      const WrappedSignUpPage = withAuthentication(TestComponent, { pageName })
+      ;(useLocation as jest.Mock).mockReturnValue({ state: { returnUrl: "/listings/test/apply" } })
+      ;(clerkRedirectManager as jest.Mock).mockReturnValue({ redirectUrl: "/account" })
+      ;(getMyAccountPath as jest.Mock).mockReturnValue("/account")
+
+      render(
+        <UserContext.Provider value={mockContextValue}>
+          <WrappedSignUpPage />
+        </UserContext.Provider>
+      )
+
+      expect(mockNavigate).toHaveBeenCalledTimes(1)
+      expect(mockNavigate).toHaveBeenCalledWith(path, { state })
+    })
+
+    it("keeps returnUrl when add-password redirects to add-profile", () => {
+      const WrappedAddPassword = withAuthentication(TestComponent, {
+        pageName: AppPages.AddPassword,
+      })
+      ;(useLocation as jest.Mock).mockReturnValue({ state: { returnUrl: "/listings/test/apply" } })
+      ;(clerkRedirectManager as jest.Mock).mockReturnValue({ redirectUrl: "/add-profile" })
+
+      render(
+        <UserContext.Provider
+          value={{ ...mockContextValue, profile: undefined, profileMissing: true }}
+        >
+          <WrappedAddPassword />
+        </UserContext.Provider>
+      )
+
+      expect(mockNavigate).toHaveBeenCalledWith("/add-profile", {
+        state: { returnUrl: "/listings/test/apply" },
       })
     })
 

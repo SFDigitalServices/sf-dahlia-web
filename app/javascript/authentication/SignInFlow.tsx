@@ -424,7 +424,13 @@ const SignInFlow = () => {
           {t("signIn.dontHaveAccount")}
         </Heading>
         <p className={styles.createAccountDescription}>{t("signIn.createAccountDescription")}</p>
-        <Button variant="primary-outlined" size="sm" href={getCreateAccountPath()}>
+        <Button
+          variant="primary-outlined"
+          size="sm"
+          onClick={() => {
+            void navigate(getCreateAccountPath(), { state: { ...(returnUrl && { returnUrl }) } })
+          }}
+        >
           {t("signIn.createAccount")}
         </Button>
         {returnUrl && !requiredLoginsEnabled && (

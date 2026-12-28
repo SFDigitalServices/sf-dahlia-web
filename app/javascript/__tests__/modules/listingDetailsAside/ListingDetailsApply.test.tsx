@@ -197,15 +197,19 @@ describe("ListingDetailsApply", () => {
       })
     })
 
-    it("redirects signed in users without a completed profile to the add profile page", () => {
+    it("redirects signed in users without a completed profile to the add profile page", async () => {
+      const user = userEvent.setup()
       setupUserContext({ loggedIn: true, hasProfile: false })
 
       render(<ListingDetailsApply listing={openSaleListing} />, { wrapper: AuthSessionProvider })
 
-      expect(screen.getByRole("link", { name: /apply online/i })).toHaveAttribute(
-        "href",
-        getAddProfilePath()
-      )
+      await user.click(screen.getByRole("button", { name: /apply online/i }))
+
+      expect(mockNavigate).toHaveBeenCalledWith(getAddProfilePath(), {
+        state: {
+          returnUrl: localizedPath(`listings/${openSaleListing.listingID}/apply-welcome/intro`),
+        },
+      })
     })
 
     it("does not render apply online while signed-in profile state is still loading", () => {

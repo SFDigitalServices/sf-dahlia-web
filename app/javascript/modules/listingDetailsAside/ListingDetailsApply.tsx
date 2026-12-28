@@ -112,7 +112,9 @@ const ClerkApplyOnlineButton = ({ applyLink }: { applyLink: string }) => {
   if (status.kind === "signedOut")
     return <ApplyButtonWithLocationState href={getSignInPath()} state={{ returnUrl: applyLink }} />
   if (isSignedIn && initialStateLoaded && !profile)
-    return <ApplyButton href={getAddProfilePath()} />
+    return (
+      <ApplyButtonWithLocationState href={getAddProfilePath()} state={{ returnUrl: applyLink }} />
+    )
 
   return null
 }
