@@ -20,7 +20,7 @@ describe("Sign In integration tests", () => {
   })
 
   it("should navigate to create account page", () => {
-    cy.get('a[href="/create-account"]').click()
+    cy.get('a[href="/create-account"]').first().click()
     cy.url().should("include", "/create-account")
   })
 

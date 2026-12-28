@@ -1,6 +1,6 @@
 import { type IToggle } from "unleash-proxy-client"
 
-const staticUserData = {
+export const staticUserData = {
   provider: "email",
   id: 123,
   email: "test@test.com",
@@ -26,8 +26,8 @@ const staticUserData = {
   race: null,
   primaryLanguage: null,
   preferenceAddressMatch: null,
-  phoneType: null,
-  phone: null,
+  phoneType: "Cell",
+  phone: "415-867-5309",
   pacificIslanderOther: null,
   otherLanguage: null,
   noPhone: null,
@@ -91,22 +91,25 @@ export const userObjectGenerator = ({
   firstName,
   lastName,
   DOB,
+  phone,
 }: {
   email?: string
   firstName?: string
   lastName?: string
   DOB?: string
+  phone?: string | null
 }) => {
   return {
     statusCode: 200,
     body: {
       data: {
+        ...staticUserData,
         email: email || staticUserData.email,
         uid: email || staticUserData.email,
         firstName: firstName || staticUserData.firstName,
         lastName: lastName || staticUserData.lastName,
         DOB: DOB || staticUserData.DOB,
-        ...staticUserData,
+        phone: phone !== undefined ? phone : staticUserData.phone,
       },
     },
     headers: generateHeaders(email || staticUserData.email),
@@ -115,23 +118,34 @@ export const userObjectGenerator = ({
 
 export const interceptUnleashFlags = () => {
   const toggleOffNames = new Set(["temp.all.housingCounselorAccess", "temp.webapp.auth.clerk"])
-  const toggleOnNames = new Set([""])
+  const toggleOnNames = new Set<string>()
   cy.intercept(
-    "GET",
-    "https://dahlia-feature-service-fbc319c3f542.herokuapp.com/api/frontend**",
+    {
+      method: "GET",
+      url: "**/api/frontend*",
+    },
     (request) => {
+      // Only intercept if it's the Unleash frontend API
+      if (!request.url.includes("dahlia-feature-service")) {
+        request.continue()
+        return
+      }
       request.continue((response) => {
+        if (!response.body || !response.body.toggles) {
+          return
+        }
         const interceptedToggles: IToggle[] = []
         const existingToggleNames = new Set(
           response.body.toggles.map((toggle: IToggle) => toggle.name) as string[]
         )
-        // exclude "off" toggles from the payload
+        // modify toggles - set "off" toggles to enabled: false, leave others with their original values
         response.body.toggles.forEach((toggle: IToggle) => {
-          if (!toggleOffNames.has(toggle.name))
-            interceptedToggles.push({
-              ...toggle,
-              enabled: toggleOnNames.has(toggle.name) || toggle.enabled,
-            })
+          interceptedToggles.push({
+            ...toggle,
+            enabled: toggleOffNames.has(toggle.name)
+              ? false
+              : toggleOnNames.has(toggle.name) || toggle.enabled,
+          })
         })
         // add "on" toggles to the payload if they're not already there
         toggleOnNames.forEach((toggleName: string) => {
