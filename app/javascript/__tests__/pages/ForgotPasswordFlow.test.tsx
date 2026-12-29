@@ -1,4 +1,5 @@
 import React from "react"
+import { t } from "@bloom-housing/ui-components"
 import { useClerk, useSignIn } from "@clerk/react"
 import { screen, waitFor, within, cleanup } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
@@ -33,7 +34,7 @@ const submit = async (email = "test@example.com") => {
   const user = userEvent.setup()
   const emailGroup = screen.getByRole("group", { name: /email/i })
   await user.type(within(emailGroup).getByRole("textbox"), email)
-  await user.click(screen.getByRole("button", { name: /get a code/i }))
+  await user.click(screen.getByRole("button", { name: t("forgotPassword.getCodeButton.aria") }))
 }
 describe("<ForgotPasswordFlow />", () => {
   let originalLocation: Location
@@ -73,7 +74,9 @@ describe("<ForgotPasswordFlow />", () => {
   it("shows the forgot password form", () => {
     expect(screen.getByRole("heading", { name: /forgot password/i, level: 1 })).not.toBeNull()
     expect(screen.getByRole("group", { name: /email/i })).not.toBeNull()
-    expect(screen.getByRole("button", { name: /get a code/i })).not.toBeNull()
+    expect(
+      screen.getByRole("button", { name: t("forgotPassword.getCodeButton.aria") })
+    ).not.toBeNull()
   })
 
   it("sends an email with reset code and routes to the verification code page", async () => {

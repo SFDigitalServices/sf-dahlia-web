@@ -1,4 +1,5 @@
 import React from "react"
+import { t } from "@bloom-housing/ui-components"
 import { useSignIn, useSignUp } from "@clerk/react"
 import { screen, waitFor, within, cleanup } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
@@ -88,11 +89,16 @@ describe("<CreateAnAccount />", () => {
   it("shows the create account form", () => {
     expect(screen.getByRole("heading", { name: /create an account/i, level: 1 })).not.toBeNull()
     expect(screen.getByText(/enter your email address and we'll send you a code/i)).not.toBeNull()
-    expect(screen.getByRole("button", { name: /get a code/i })).not.toBeNull()
+    expect(
+      screen.getByRole("button", { name: t("createAccount.getCodeButton.aria") })
+    ).not.toBeNull()
     expect(screen.getByRole("heading", { name: /already have an account\?/i })).not.toBeNull()
 
     const signInLinks = screen.getAllByRole("link", { name: /^sign in$/i })
     expect(signInLinks.some((link) => link.getAttribute("href") === "/sign-in")).toBe(true)
+    expect(
+      screen.getByRole("button", { name: t("createAccount.signInButton.aria") })
+    ).not.toBeNull()
 
     expect(screen.getByRole("heading", { name: /get help/i })).not.toBeNull()
   })
@@ -114,7 +120,7 @@ describe("<CreateAnAccount />", () => {
     const emailField = within(emailGroup).getByRole("textbox")
 
     await user.type(emailField, "test@example.com")
-    await user.click(screen.getByRole("button", { name: /get a code/i }))
+    await user.click(screen.getByRole("button", { name: t("createAccount.getCodeButton.aria") }))
 
     await waitFor(() => {
       expect(mockSignUpCreate).toHaveBeenCalledWith({
@@ -139,7 +145,7 @@ describe("<CreateAnAccount />", () => {
     const emailField = within(screen.getByRole("group", { name: /email/i })).getByRole("textbox")
 
     await user.type(emailField, "test@example.com")
-    await user.click(screen.getByRole("button", { name: /get a code/i }))
+    await user.click(screen.getByRole("button", { name: t("createAccount.getCodeButton.aria") }))
 
     expect(await screen.findByText(/you requested too many codes/i)).not.toBeNull()
     expect(mockNavigate).not.toHaveBeenCalled()
@@ -155,7 +161,7 @@ describe("<CreateAnAccount />", () => {
     const emailField = within(emailGroup).getByRole("textbox")
 
     await user.type(emailField, "test@example.com")
-    await user.click(screen.getByRole("button", { name: /get a code/i }))
+    await user.click(screen.getByRole("button", { name: t("createAccount.getCodeButton.aria") }))
 
     await waitFor(() => {
       expect(mockSignInCreate).toHaveBeenCalledWith({
@@ -188,7 +194,7 @@ describe("<CreateAnAccount />", () => {
       within(screen.getByRole("group", { name: /email/i })).getByRole("textbox"),
       "test@example.com"
     )
-    await user.click(screen.getByRole("button", { name: /get a code/i }))
+    await user.click(screen.getByRole("button", { name: t("createAccount.getCodeButton.aria") }))
 
     await waitFor(() => {
       expect(mockNavigate).toHaveBeenCalledWith(path, {
@@ -206,7 +212,9 @@ describe("<CreateAnAccount />", () => {
       { pathname: "/create-account", state },
     ])
 
-    await userEvent.setup().click(screen.getByRole("button", { name: /^sign in$/i }))
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: t("createAccount.signInButton.aria") }))
 
     expect(mockNavigate).toHaveBeenCalledWith("/sign-in", { state })
   })
@@ -223,7 +231,7 @@ describe("<CreateAnAccount />", () => {
     const emailField = within(emailGroup).getByRole("textbox")
 
     await user.type(emailField, "test@example.com")
-    await user.click(screen.getByRole("button", { name: /get a code/i }))
+    await user.click(screen.getByRole("button", { name: t("createAccount.getCodeButton.aria") }))
 
     await waitFor(() => {
       expect(mockSignInCreate).toHaveBeenCalledWith({
@@ -250,7 +258,7 @@ describe("<CreateAnAccount />", () => {
     const emailField = within(emailGroup).getByRole("textbox")
 
     await user.type(emailField, "test@example.com")
-    await user.click(screen.getByRole("button", { name: /get a code/i }))
+    await user.click(screen.getByRole("button", { name: t("createAccount.getCodeButton.aria") }))
 
     await waitFor(() => {
       expect(mockSignInSendCode).toHaveBeenCalledTimes(1)
@@ -272,7 +280,7 @@ describe("<CreateAnAccount />", () => {
     const emailField = within(emailGroup).getByRole("textbox")
 
     await user.type(emailField, "test@example.com")
-    await user.click(screen.getByRole("button", { name: /get a code/i }))
+    await user.click(screen.getByRole("button", { name: t("createAccount.getCodeButton.aria") }))
 
     await waitFor(() => {
       expect(mockSignInSendCode).toHaveBeenCalledTimes(1)
