@@ -309,6 +309,7 @@ const SignInFlow = () => {
           size="sm"
           type="submit"
           disabled={signInIsBusy}
+          ariaLabel={t("signIn.getCodeButton.aria")}
         >
           {t("createAccount.getCode")}
         </Button>
@@ -339,6 +340,7 @@ const SignInFlow = () => {
           size="sm"
           type="submit"
           disabled={signInIsBusy}
+          ariaLabel={t("signIn.signInButton.aria")}
         >
           {t("pageTitle.signIn")}
         </Button>
@@ -427,6 +429,7 @@ const SignInFlow = () => {
         <Button
           variant="primary-outlined"
           size="sm"
+          ariaLabel={t("signIn.createAccountButton.aria")}
           onClick={() => {
             void navigate(getCreateAccountPath(), { state: { ...(returnUrl && { returnUrl }) } })
           }}

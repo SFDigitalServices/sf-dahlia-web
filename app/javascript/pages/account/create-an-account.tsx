@@ -95,6 +95,7 @@ const CreateAnAccountPage = () => {
             size="sm"
             type="submit"
             disabled={isBusy}
+            ariaLabel={t("createAccount.getCodeButton.aria")}
           >
             {t("createAccount.getCode")}
           </Button>
@@ -107,6 +108,7 @@ const CreateAnAccountPage = () => {
         <Button
           variant="primary-outlined"
           size="sm"
+          ariaLabel={t("createAccount.signInButton.aria")}
           onClick={() => {
             void navigate(getSignInPath(), { state: { ...(returnUrl && { returnUrl }) } })
           }}

@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/unbound-method */
 import React from "react"
+import { t } from "@bloom-housing/ui-components"
 import { useClerk, useSignIn } from "@clerk/react"
 import { act, screen, waitFor, within, cleanup } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
@@ -84,7 +85,7 @@ const submitCredentials = async (password = "abcd1234") => {
   const emailGroup = screen.getByRole("group", { name: /email/i })
   await user.type(within(emailGroup).getByRole("textbox"), "test@test.com")
   await user.type(screen.getByLabelText(/^password$/i), password)
-  await user.click(screen.getByRole("button", { name: /^sign in$/i }))
+  await user.click(screen.getByRole("button", { name: t("signIn.signInButton.aria") }))
 }
 
 describe("<SignInFlow />", () => {
@@ -155,13 +156,15 @@ describe("<SignInFlow />", () => {
     expect(screen.getByRole("group", { name: /email/i })).not.toBeNull()
     expect(screen.getByRole("group", { name: /^password$/i })).not.toBeNull()
     expect(screen.getByRole("link", { name: /forgot password/i })).not.toBeNull()
-    expect(screen.getByRole("button", { name: /^sign in$/i })).not.toBeNull()
+    expect(screen.getByRole("button", { name: t("signIn.signInButton.aria") })).not.toBeNull()
     expect(screen.getByRole("button", { name: /get a one-time code to sign in/i })).not.toBeNull()
     expect(screen.getByText(/one-time codes make signing in easier/i)).not.toBeNull()
     expect(screen.getByRole("heading", { name: /don't have an account\?/i })).not.toBeNull()
     expect(screen.getByText(/save your progress, apply faster next time/i)).not.toBeNull()
 
-    expect(screen.getByRole("button", { name: /^create account$/i })).not.toBeNull()
+    expect(
+      screen.getByRole("button", { name: t("signIn.createAccountButton.aria") })
+    ).not.toBeNull()
 
     expect(screen.getByRole("heading", { name: /get help/i })).not.toBeNull()
     expect(
@@ -204,13 +207,17 @@ describe("<SignInFlow />", () => {
       await renderAndLoadAsync(<SignIn assetPaths={{}} />, undefined, applyEntry)
 
       expect(screen.queryByRole("link", { name: /continue without signing in/i })).toBeNull()
-      expect(screen.getByRole("button", { name: /^create account$/i })).not.toBeNull()
+      expect(
+        screen.getByRole("button", { name: t("signIn.createAccountButton.aria") })
+      ).not.toBeNull()
     })
 
     it("passes the application's returnUrl to the create account page", async () => {
       await renderAndLoadAsync(<SignIn assetPaths={{}} />, undefined, applyEntry)
 
-      await userEvent.setup().click(screen.getByRole("button", { name: /^create account$/i }))
+      await userEvent
+        .setup()
+        .click(screen.getByRole("button", { name: t("signIn.createAccountButton.aria") }))
 
       expect(mockNavigate).toHaveBeenCalledWith("/create-account", {
         state: { returnUrl: "/listings/test/apply" },
@@ -268,7 +275,7 @@ describe("<SignInFlow />", () => {
 
     expect(container.querySelector("[aria-busy='true']")).not.toBeNull()
     expect(screen.queryByLabelText(/^password$/i)).toBeNull()
-    expect(screen.queryByRole("button", { name: /^get a code$/i })).toBeNull()
+    expect(screen.queryByRole("button", { name: t("signIn.getCodeButton.aria") })).toBeNull()
     expect(screen.queryByRole("group", { name: /email/i })).toBeNull()
   })
 
@@ -280,7 +287,7 @@ describe("<SignInFlow />", () => {
     expect(
       screen.getByText(/enter your email address and we'll send you a code to sign in/i)
     ).not.toBeNull()
-    expect(screen.getByRole("button", { name: /^get a code$/i })).not.toBeNull()
+    expect(screen.getByRole("button", { name: t("signIn.getCodeButton.aria") })).not.toBeNull()
     expect(screen.queryByLabelText(/^password$/i)).toBeNull()
   })
 
@@ -290,7 +297,7 @@ describe("<SignInFlow />", () => {
     await renderAndLoadAsync(<SignIn assetPaths={{}} />)
 
     expect(screen.getByRole("group", { name: /^password$/i })).not.toBeNull()
-    expect(screen.queryByRole("button", { name: /^get a code$/i })).toBeNull()
+    expect(screen.queryByRole("button", { name: t("signIn.getCodeButton.aria") })).toBeNull()
   })
 
   it("keeps a '+' in the email carried over to the forgot password link", async () => {
@@ -311,7 +318,7 @@ describe("<SignInFlow />", () => {
     expect(
       screen.getByText(/enter your email address and we'll send you a code to sign in/i)
     ).not.toBeNull()
-    expect(screen.getByRole("button", { name: /^get a code$/i })).not.toBeNull()
+    expect(screen.getByRole("button", { name: t("signIn.getCodeButton.aria") })).not.toBeNull()
     expect(screen.getByRole("button", { name: /sign in with a password instead/i })).not.toBeNull()
     expect(screen.queryByLabelText(/^password$/i)).toBeNull()
   })
@@ -322,8 +329,8 @@ describe("<SignInFlow />", () => {
     await user.click(screen.getByRole("button", { name: /sign in with a password instead/i }))
 
     expect(screen.getByRole("group", { name: /^password$/i })).not.toBeNull()
-    expect(screen.getByRole("button", { name: /^sign in$/i })).not.toBeNull()
-    expect(screen.queryByRole("button", { name: /^get a code$/i })).toBeNull()
+    expect(screen.getByRole("button", { name: t("signIn.signInButton.aria") })).not.toBeNull()
+    expect(screen.queryByRole("button", { name: t("signIn.getCodeButton.aria") })).toBeNull()
   })
 
   it("clears the code error when switching to password and shows subsequent credential errors", async () => {
@@ -369,7 +376,7 @@ describe("<SignInFlow />", () => {
     const user = await switchToVerificationCodeView()
     const emailGroup = screen.getByRole("group", { name: /email/i })
     await user.type(within(emailGroup).getByRole("textbox"), "test@test.com")
-    await user.click(screen.getByRole("button", { name: /^get a code$/i }))
+    await user.click(screen.getByRole("button", { name: t("signIn.getCodeButton.aria") }))
 
     await waitFor(() => {
       expect(mockSignInCreate).toHaveBeenCalledWith({
@@ -394,7 +401,7 @@ describe("<SignInFlow />", () => {
     const user = await switchToVerificationCodeView()
     const emailGroup = screen.getByRole("group", { name: /email/i })
     await user.type(within(emailGroup).getByRole("textbox"), "test@test.com")
-    await user.click(screen.getByRole("button", { name: /^get a code$/i }))
+    await user.click(screen.getByRole("button", { name: t("signIn.getCodeButton.aria") }))
 
     await waitFor(() => {
       expect(mockNavigate).toHaveBeenCalledWith(
@@ -416,7 +423,7 @@ describe("<SignInFlow />", () => {
     const user = userEvent.setup()
     const emailGroup = screen.getByRole("group", { name: /email/i })
     await user.type(within(emailGroup).getByRole("textbox"), "test@test.com")
-    await user.click(screen.getByRole("button", { name: /^get a code$/i }))
+    await user.click(screen.getByRole("button", { name: t("signIn.getCodeButton.aria") }))
 
     await waitFor(() => {
       expect(mockNavigate).toHaveBeenCalledWith(

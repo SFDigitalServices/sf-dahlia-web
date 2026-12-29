@@ -1,4 +1,5 @@
 import React from "react"
+import { t } from "@bloom-housing/ui-components"
 import { useAuth, useClerk, useSignIn, useSignUp, useUser } from "@clerk/react"
 import { screen, waitFor, cleanup } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
@@ -103,7 +104,9 @@ describe("<AddPassword />", () => {
     expect(screen.getByTestId("password-field")).not.toBeNull()
     expect(screen.getByLabelText(/show password/i)).not.toBeNull()
     expect(screen.getByRole("button", { name: /save password/i })).not.toBeNull()
-    expect(screen.getByRole("button", { name: /skip for now/i })).not.toBeNull()
+    expect(
+      screen.getByRole("button", { name: t("createAccount.skipForNowButton.aria") })
+    ).not.toBeNull()
     expect(screen.getByRole("heading", { name: /get help/i })).not.toBeNull()
   })
 
@@ -138,7 +141,7 @@ describe("<AddPassword />", () => {
   it("does not save a password when skipping", async () => {
     const user = userEvent.setup()
 
-    await user.click(screen.getByRole("button", { name: /skip for now/i }))
+    await user.click(screen.getByRole("button", { name: t("createAccount.skipForNowButton.aria") }))
 
     expect(mockUpdatePassword).not.toHaveBeenCalled()
     expect(mockNavigate).toHaveBeenCalledWith("/add-profile", undefined)
@@ -157,7 +160,9 @@ describe("<AddPassword />", () => {
       await user.type(screen.getByTestId("password-field"), "abcd1234")
       await user.click(screen.getByRole("button", { name: /save password/i }))
     } else {
-      await user.click(screen.getByRole("button", { name: /skip for now/i }))
+      await user.click(
+        screen.getByRole("button", { name: t("createAccount.skipForNowButton.aria") })
+      )
     }
 
     await waitFor(() => {
@@ -335,7 +340,9 @@ describe("<AddPassword />", () => {
     })
 
     it("hides the skip info banner and shows a cancel button", () => {
-      expect(screen.queryByRole("button", { name: /skip for now/i })).toBeNull()
+      expect(
+        screen.queryByRole("button", { name: t("createAccount.skipForNowButton.aria") })
+      ).toBeNull()
       expect(screen.queryByText(/it's okay to skip this step/i)).toBeNull()
       expect(screen.queryByRole("heading", { name: /get help/i })).toBeNull()
       expect(screen.getByRole("button", { name: /cancel/i })).not.toBeNull()

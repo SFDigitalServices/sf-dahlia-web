@@ -109,7 +109,13 @@ const UpdateEmailPage = () => {
               note={t("accountSettings.email.newEmail.description")}
             />
           </div>
-          <Button variant="primary" size="sm" type="submit" disabled={!isAccountInitialized}>
+          <Button
+            variant="primary"
+            size="sm"
+            type="submit"
+            disabled={!isAccountInitialized}
+            ariaLabel={t("accountSettings.email.getCodeButton.aria")}
+          >
             {t("createAccount.getCode")}
           </Button>
           <Button

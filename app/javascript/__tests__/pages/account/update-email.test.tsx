@@ -66,7 +66,10 @@ const renderPage = async (user: unknown = makeUser()) => {
   await renderAndLoadAsync(<UpdateEmail assetPaths={{}} />)
 }
 
-const submitEmail = async (email: string, buttonName = t("createAccount.getCode")) => {
+const submitEmail = async (
+  email: string,
+  buttonName = t("accountSettings.email.getCodeButton.aria")
+) => {
   const user = userEvent.setup()
   await user.type(screen.getByRole("textbox"), email)
   await user.click(screen.getByRole("button", { name: buttonName }))
@@ -288,7 +291,11 @@ describe("<UpdateEmail />", () => {
     await renderPage(user)
 
     await act(async () => {
-      fireEvent.submit(screen.getByRole("button", { name: t("createAccount.getCode") }))
+      fireEvent.submit(
+        screen.getByRole("button", {
+          name: t("accountSettings.email.getCodeButton.aria"),
+        })
+      )
       await Promise.resolve()
     })
 
@@ -362,7 +369,11 @@ describe("<UpdateEmail />", () => {
     })
 
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: t("createAccount.getCode") }))
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: t("accountSettings.email.getCodeButton.aria"),
+        })
+      )
       await Promise.resolve()
     })
 

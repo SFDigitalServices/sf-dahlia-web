@@ -1,4 +1,5 @@
 import React from "react"
+import { t } from "@bloom-housing/ui-components"
 import { useAuth } from "@clerk/react"
 import { screen, waitFor, cleanup } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
@@ -139,7 +140,9 @@ describe("<AddProfile />", () => {
     expect(screen.getByRole("textbox", { name: /last name/i })).not.toBeNull()
     expect(screen.getByText(/we ask for date of birth to verify your age/i)).not.toBeNull()
     expect(screen.getByText(/example: April 22, 1980 is 4 22 1980/i)).not.toBeNull()
-    expect(screen.getByRole("button", { name: /finish/i })).not.toBeNull()
+    expect(
+      screen.getByRole("button", { name: t("createAccount.finishButton.aria") })
+    ).not.toBeNull()
     expect(screen.getByRole("heading", { name: /get help/i })).not.toBeNull()
   })
 
@@ -148,7 +151,7 @@ describe("<AddProfile />", () => {
     jest.spyOn(console, "error").mockImplementation(() => {})
 
     await fillAddProfileForm(defaultFormValues)
-    await user.click(screen.getByRole("button", { name: /finish/i }))
+    await user.click(screen.getByRole("button", { name: t("createAccount.finishButton.aria") }))
 
     await waitFor(() => {
       expect(createProfile).toHaveBeenCalledWith(
@@ -181,7 +184,9 @@ describe("<AddProfile />", () => {
     ])
 
     await fillAddProfileForm(defaultFormValues)
-    await userEvent.setup().click(screen.getByRole("button", { name: /finish/i }))
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: t("createAccount.finishButton.aria") }))
 
     await waitFor(() => {
       expect(mockNavigate).toHaveBeenCalledWith(returnUrl, { state: { accountReady: true } })
@@ -247,7 +252,7 @@ describe("<AddProfile />", () => {
     ;(createProfile as jest.Mock).mockRejectedValue(new Error("nope"))
 
     await fillAddProfileForm(defaultFormValues)
-    await user.click(screen.getByRole("button", { name: /finish/i }))
+    await user.click(screen.getByRole("button", { name: t("createAccount.finishButton.aria") }))
 
     await waitFor(() => {
       expect(screen.getByRole("button", { name: /something went wrong/i })).not.toBeNull()
@@ -263,7 +268,7 @@ describe("<AddProfile />", () => {
     mockGetToken.mockResolvedValue(null)
 
     await fillAddProfileForm(defaultFormValues)
-    await user.click(screen.getByRole("button", { name: /finish/i }))
+    await user.click(screen.getByRole("button", { name: t("createAccount.finishButton.aria") }))
 
     await waitFor(() => {
       expect(screen.getByRole("button", { name: /something went wrong/i })).not.toBeNull()

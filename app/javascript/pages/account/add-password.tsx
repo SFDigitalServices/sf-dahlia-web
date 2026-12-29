@@ -145,7 +145,13 @@ const AddPasswordPage = ({ flow, isAccountSettingsFlow, returnUrl }: AddPassword
                 : t("createAccount.savePassword")}
             </Button>
             {!isForgotPasswordFlow && !isAccountSettingsFlow && (
-              <Button variant="primary-outlined" size="sm" type="button" onClick={goToAddProfile}>
+              <Button
+                variant="primary-outlined"
+                size="sm"
+                type="button"
+                ariaLabel={t("createAccount.skipForNowButton.aria")}
+                onClick={goToAddProfile}
+              >
                 {t("createAccount.skipForNow")}
               </Button>
             )}
