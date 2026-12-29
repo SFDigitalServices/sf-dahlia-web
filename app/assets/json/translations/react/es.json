@@ -1087,7 +1087,7 @@
   "inviteToInterviewPage.waitlist.title": "Usted ha sido agregado/a a la lista de espera",
   "inviteToInterviewPage.withdrawn.body": "Si decide presentar una solicitud para rentar un departamento en %{listingName}, comuníquelo antes del <strong>%{deadline} a las 11:59 p. m., hora del Pacífico.</strong> También tendrá que <a target='_blank' href='%{link}'>asistir a una cita y presentar más documentos</a>.",
   "inviteToInterviewPage.withdrawn.title": "Su solicitud se ha retirado",
-  "label.Other.other": "Other",
+  "label.Other": "Otro",
   "label.adaAccessibleUnits": "Unidades con características de accesibilidad según la Americans with Disabilities Act (Ley de Estadounidenses con Discapacidades, ADA)",
   "label.addHouseholdMember": "Agregar integrante de la familia",
   "label.additionalPhone": "Teléfono adicional",

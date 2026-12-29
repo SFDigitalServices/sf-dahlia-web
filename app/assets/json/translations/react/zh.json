@@ -1087,7 +1087,7 @@
   "inviteToInterviewPage.waitlist.title": "您已加入等候名單",
   "inviteToInterviewPage.withdrawn.body": "如果您決定申請 %{listingName} 的單位，請在此截止期限之前告知我們：<strong>太平洋時間 %{deadline} 晚上 11:59</strong>。您還需要<a target='_blank' href='%{link}'>前來面談並提交補充文件</a>。",
   "inviteToInterviewPage.withdrawn.title": "您的申請已撤回",
-  "label.Other.other": "Other",
+  "label.Other": "其他",
   "label.adaAccessibleUnits": "ADA 無障礙設施單位",
   "label.addHouseholdMember": "新增家庭成員",
   "label.additionalPhone": "其他電話",

@@ -1087,7 +1087,7 @@
   "inviteToInterviewPage.waitlist.title": "Idinagdag ka sa waitlist",
   "inviteToInterviewPage.withdrawn.body": "Kung nagpasya kang mag-apply para sa apartment para sa %{listingName}, ipaalam sa amin bago lumampas ng: <strong>%{deadline} 11:59 pm Pacific Time.</strong> Kakailanganin mo ring <a target='_blank' href='%{link}'>pumunta sa isang appointment at magbigay ng higit pang mga dokumento</a>.",
   "inviteToInterviewPage.withdrawn.title": "Inurong ang iyong aplikasyon",
-  "label.Other.other": "Other",
+  "label.Other": "Iba pa",
   "label.adaAccessibleUnits": "Mga Unit na ADA Accessible (may madaraanan ang may kapansanan)",
   "label.addHouseholdMember": "Magdagdag ng miyembro ng kabahayan",
   "label.additionalPhone": "Iba pang Telepono",
