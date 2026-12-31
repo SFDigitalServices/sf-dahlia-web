@@ -1,3 +1,5 @@
+// TODO: remove this file and the parent directory after apply rewrite is complete
+
 import React, { useState, useMemo } from "react"
 import { FormEngineProvider, type StaticData, type FormEngineContext } from "./formEngineContext"
 import {
@@ -159,7 +161,10 @@ const FormEngineMultiStep = ({
 }
 
 const FormEngine = ({ sessionId, schema, staticData }: FormEngineProps) => {
-  const { unleashFlag: formEngineDebug } = useFeatureFlag(UNLEASH_FLAG.FORM_ENGINE_DEBUG, false)
+  const { unleashFlag: listingApplyRewriteDebug } = useFeatureFlag(
+    UNLEASH_FLAG.LISTING_APPLY_REWRITE_DEBUG,
+    false
+  )
 
   const parsedSchema = useMemo(() => parseFormSchema(schema), [schema])
 
@@ -174,7 +179,7 @@ const FormEngine = ({ sessionId, schema, staticData }: FormEngineProps) => {
         parsedSchema={parsedSchema}
         staticData={staticData}
         initialFormData={generateInitialFormData(schema)}
-        formEngineDebug={formEngineDebug}
+        formEngineDebug={listingApplyRewriteDebug}
       />
     )
   }

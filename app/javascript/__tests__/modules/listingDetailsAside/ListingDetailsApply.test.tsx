@@ -36,7 +36,7 @@ describe("ListingDetailsApply", () => {
     ;(useNavigate as jest.Mock).mockReturnValue(mockNavigate)
     ;(useFeatureFlag as jest.Mock).mockImplementation((flagName: string) => ({
       flagsReady: true,
-      unleashFlag: flagName === UNLEASH_FLAG.FORM_ENGINE,
+      unleashFlag: flagName === UNLEASH_FLAG.LISTING_APPLY_REWRITE,
     }))
   })
 

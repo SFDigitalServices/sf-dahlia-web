@@ -1,6 +1,6 @@
 import React, { createContext, ReactNode, useContext } from "react"
 import type { StepInfoSchema } from "./formSchemas"
-import type { ListingApplicationStaticData } from "../pages/form/listing-apply-form"
+import type { ListingApplicationStaticData } from "../pages/form/listing-apply-form-engine"
 import type { SectionInfo } from "./formEngine"
 
 export type StaticData = Record<string, unknown> & ListingApplicationStaticData
