@@ -261,12 +261,12 @@ export const stateOptions = [
 export const numChildrenUnderSix = (householdMembers: Record<string, unknown>[]) => {
   return householdMembers.filter((member) => {
     if (!member.birthYear || !member.birthMonth || !member.birthDay) return false
-    const memberBirthdate = new Date(
-      member.birthYear as number,
-      (member.birthMonth as number) - 1,
-      member.birthDay as number
+    const memberBirthdate = parseDate(
+      String(member.birthYear),
+      String(member.birthMonth),
+      String(member.birthDay)
     )
-    return memberBirthdate > new Date()
+    return memberBirthdate.isValid() && dayjs().diff(memberBirthdate, "year") < 6
   })
 }
 
